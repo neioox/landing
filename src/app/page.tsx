@@ -10,9 +10,10 @@ import {
 } from '@/once-ui/components';
 import Link from 'next/link';
 import ProgrammingLangs from '@/modules/ProgrammingLangs';
-
 import { Space_Grotesk } from 'next/font/google';
 import AboutMe from '@/modules/AboutMe';
+import Project from '@/components/Project';
+import Projects from '@/modules/Projects';
 
 const spaceGrotsk = Space_Grotesk({ subsets: ['latin'] });
 
@@ -115,10 +116,7 @@ export default function Home() {
 				justifyContent="space-between"
 			>
 				<Text variant="body-default-s" onBackground="neutral-weak">
-					© 2024 Once UI,{' '}
-					<Link href="https://github.com/once-ui-system/nextjs-starter?tab=MIT-1-ov-file">
-						MIT License
-					</Link>
+					©   {new Date().getFullYear()}{' Niclas '}
 				</Text>
 				<Flex gap="12">
 					<Button
@@ -130,7 +128,7 @@ export default function Home() {
 						GitHub
 					</Button>
 					<Button
-						href="https://discord.com/invite/5EyAQ4eNdS"
+						href="https://discord.gg/7CQbXjBy9b"
 						prefixIcon="discord"
 						size="s"
 						variant="tertiary"
@@ -138,22 +136,14 @@ export default function Home() {
 						Discord
 					</Button>
 					<Button
-						href="mailto:youremail@example.com"
+						href="mailto:neioox@protonmail.com"
 						prefixIcon={'mail'}
 						size="s"
 						variant="tertiary"
 					>
 						Mail
 					</Button>
-					<Button
-						href="https://linkedin.com/in/yourlinkedin"
-						prefixIcon="linkedin"
-						size="s"
-						variant="tertiary"
-					>
-						LinkedIn
-					</Button>
-				</Flex>
+							</Flex>
 			</Flex>
 		</Flex>
 	);
