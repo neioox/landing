@@ -133,7 +133,9 @@ gradient) is not used.
 - **Cards** – solid `$card` surface, hairline border, no hover effect. Project cards that open
   a repo get a red border on hover.
 - **Tech stack** – two rows of pill chips (the real brand logo in its brand color + name,
-  faint fill, no border; Simple Icons, Java's cup from Font Awesome, Claude as Anthropic's mark), drifting
+  faint fill, no border; Simple Icons, Java's cup from Font Awesome, Cosmos DB (Devicon) and Ollama
+  inline, Claude as Anthropic's mark; brand colors too dark for the page are lightened).
+  Row 1: languages and databases; row 2: frameworks, platforms and tools. They drift
   slowly in opposite directions, draggable, edges faded with a mask. A flick keeps its speed and
   slows back into the drift. A row eases to a stop while the mouse is over it or it has keyboard
   focus, and a small muted pill button under the rows
@@ -204,6 +206,7 @@ gradient) is not used.
 - **Do** use Phosphor (`react-icons/pi`) for every icon, the Once UI ones in
   `src/once-ui/icons.ts` included: duotone for the big icons (red on Journey and project logos),
   Bold/Fill for small inline and button icons. The one exception: the tech stack chips show the
-  real brand logos (Simple Icons `react-icons/si`, Java from Font Awesome `react-icons/fa`).
+  real brand logos (Simple Icons `react-icons/si`, Java from Font Awesome `react-icons/fa`,
+  Cosmos DB and Ollama as inline SVGs in `BrandIcons.tsx`).
   No other icon set (no Lucide, Ionicons, Heroicons), and no emoji or text symbols
   (✓ ✗ 🔒 → ↗) as icons.

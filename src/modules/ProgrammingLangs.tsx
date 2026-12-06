@@ -7,26 +7,47 @@ import {
 	SiAnthropic,
 	SiCplusplus,
 	SiCsharp,
+	SiDiscord,
 	SiDocker,
+	SiDotnet,
+	SiExpress,
+	SiFastapi,
+	SiFlask,
 	SiGithub,
+	SiGithubactions,
 	SiGo,
 	SiGraphql,
 	SiJavascript,
 	SiLinux,
 	SiMicrosoftazure,
+	SiMinecraft,
+	SiMongodb,
+	SiNextdotjs,
+	SiNodedotjs,
+	SiOpenai,
+	SiPostgresql,
 	SiPython,
+	SiPytorch,
 	SiReact,
+	SiRedis,
 	SiRust,
+	SiSpringboot,
+	SiTailwindcss,
 	SiTypescript,
+	SiVite,
+	SiVuedotjs,
 } from 'react-icons/si';
+import { CosmosDbIcon, OllamaIcon } from '@/components/BrandIcons';
 import { useReducedMotion } from '@/hooks/useMotion';
 import { useLang } from '@/i18n/LangProvider';
 
 type Tech = { name: string; icon: JSX.Element; color: string };
 
-// The real brand logos (Simple Icons; Java's cup from Font Awesome, since Simple Icons has
-// none), each in its brand color. Claude uses Anthropic's mark.
-const TECH: Tech[] = [
+// The real brand logos, each in its brand color (lightened where the brand color is too dark
+// for the page): Simple Icons, Java's cup from Font Awesome, Cosmos DB and Ollama inline from
+// BrandIcons.tsx. Claude uses Anthropic's mark. Two rows: languages and databases, then
+// frameworks, platforms and tools.
+const LANGS_AND_DATA: Tech[] = [
 	{ name: 'JavaScript', icon: <SiJavascript />, color: '#f7df1e' },
 	{ name: 'TypeScript', icon: <SiTypescript />, color: '#3178c6' },
 	{ name: 'Python', icon: <SiPython />, color: '#4b8bbe' },
@@ -36,10 +57,33 @@ const TECH: Tech[] = [
 	{ name: 'Go', icon: <SiGo />, color: '#00add8' },
 	{ name: 'Rust', icon: <SiRust />, color: '#f0f0f0' },
 	{ name: 'GraphQL', icon: <SiGraphql />, color: '#e10098' },
-	{ name: 'Azure', icon: <SiMicrosoftazure />, color: '#3a96dd' },
-	{ name: 'Claude', icon: <SiAnthropic />, color: '#d97757' },
+	{ name: 'PostgreSQL', icon: <SiPostgresql />, color: '#6b8fe8' },
+	{ name: 'Cosmos DB', icon: <CosmosDbIcon />, color: '#4fa3e8' },
+	{ name: 'MongoDB', icon: <SiMongodb />, color: '#47a248' },
+	{ name: 'Redis', icon: <SiRedis />, color: '#ff4438' },
+];
+
+const TOOLS: Tech[] = [
 	{ name: 'React', icon: <SiReact />, color: '#61dafb' },
+	{ name: 'Next.js', icon: <SiNextdotjs />, color: '#f0f0f0' },
+	{ name: 'Vue', icon: <SiVuedotjs />, color: '#4fc08d' },
+	{ name: 'Tailwind CSS', icon: <SiTailwindcss />, color: '#06b6d4' },
+	{ name: 'Vite', icon: <SiVite />, color: '#8f95ff' },
+	{ name: 'Node.js', icon: <SiNodedotjs />, color: '#5fa04e' },
+	{ name: 'Express', icon: <SiExpress />, color: '#f0f0f0' },
+	{ name: 'FastAPI', icon: <SiFastapi />, color: '#05a99a' },
+	{ name: 'Flask', icon: <SiFlask />, color: '#f0f0f0' },
+	{ name: 'Spring Boot', icon: <SiSpringboot />, color: '#6db33f' },
+	{ name: '.NET', icon: <SiDotnet />, color: '#8b6cf6' },
+	{ name: 'PyTorch', icon: <SiPytorch />, color: '#ee4c2c' },
+	{ name: 'OpenAI', icon: <SiOpenai />, color: '#f0f0f0' },
+	{ name: 'Ollama', icon: <OllamaIcon />, color: '#f0f0f0' },
+	{ name: 'Claude', icon: <SiAnthropic />, color: '#d97757' },
+	{ name: 'Discord bots', icon: <SiDiscord />, color: '#5865f2' },
+	{ name: 'Minecraft mods', icon: <SiMinecraft />, color: '#62b47a' },
 	{ name: 'Docker', icon: <SiDocker />, color: '#2496ed' },
+	{ name: 'GitHub Actions', icon: <SiGithubactions />, color: '#2088ff' },
+	{ name: 'Azure', icon: <SiMicrosoftazure />, color: '#3a96dd' },
 	{ name: 'Linux', icon: <SiLinux />, color: '#fcc624' },
 	{ name: 'GitHub', icon: <SiGithub />, color: '#f0f0f0' },
 ];
@@ -227,8 +271,6 @@ function MarqueeRow({ items, reverse = false, paused }: { items: Tech[]; reverse
 	);
 }
 
-const ROW_B = [...TECH].reverse();
-
 /**
  * Tech stack: two rows of pills drifting in opposite directions, draggable. Still when the OS
  * asks for less motion; otherwise a pause button stops them (WCAG 2.2.2).
@@ -243,8 +285,8 @@ export default function ProgrammingLangs() {
 		<div className="lp-stack">
 			<h2 className="lp-h2 lp-center">{t.stack.title}</h2>
 			<p className="lp-lead lp-center">{t.stack.lead}</p>
-			<MarqueeRow items={TECH} paused={paused} />
-			<MarqueeRow items={ROW_B} reverse paused={paused} />
+			<MarqueeRow items={LANGS_AND_DATA} paused={paused} />
+			<MarqueeRow items={TOOLS} reverse paused={paused} />
 			{!reduced && (
 				<div className="lp-stack__controls">
 					<button

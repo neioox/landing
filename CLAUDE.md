@@ -39,7 +39,9 @@ There is no test suite. Verify changes with `npm run build` (also type-checks) a
     links, contact form endpoint). Empty link strings hide their buttons.
   - `src/data/sections.ts` – section ids/labels for the nav. Adding or
     renaming a section means updating this **and** the matching `<section id>` in `page.tsx`.
-  - Tech stack chips are a `TECH` array inside `src/modules/ProgrammingLangs.tsx`.
+  - Tech stack chips are two arrays inside `src/modules/ProgrammingLangs.tsx`: `LANGS_AND_DATA`
+    (row 1: languages, databases) and `TOOLS` (row 2: frameworks, platforms, tools). Logos that
+    react-icons lacks live as inline SVGs in `src/components/BrandIcons.tsx`.
 - **Two languages, English and German.** Every visible text exists in both:
   personal content in `site.ts` as `{ en, de }` pairs (`Localized` type), UI labels in
   `src/i18n/strings.ts` (`STRINGS.en` / `STRINGS.de`; `de` is typed against `en`, so a missing
@@ -81,7 +83,8 @@ when `src/styles/landing.scss` variables or the Once UI theme in `config.js` cha
 - One font: Space Grotesk; UI text uses the `@include ui;` mixin. No monospace/terminal fonts
   or ASCII art.
 - Every icon comes from Phosphor (`react-icons/pi`), except the tech stack chips: they show the
-  real brand logos (`react-icons/si`, Java from `react-icons/fa`).
+  real brand logos (`react-icons/si`, Java from `react-icons/fa`, Cosmos DB and Ollama from
+  `BrandIcons.tsx`).
 - All motion must respect `prefers-reduced-motion`; pointer effects only on fine pointers.
 - Breakpoints for SCSS come from `src/once-ui/styles/breakpoints.scss`, injected globally via
   PostCSS (`postcss-custom-media`).
