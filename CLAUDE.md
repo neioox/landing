@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Personal landing page (single page) built on the Once UI Next.js starter. The git repo is this
+`landing/` folder; the parent directory only holds IDE files.
+
+## Commands
+
+```bash
+npm run dev     # dev server on http://localhost:3000
+npm run build   # static export into out/
+npm run lint    # next lint (next/core-web-vitals)
+```
+
+There is no test suite. Verify changes with `npm run build` (also type-checks) and `npm run lint`.
+
+## Deployment constraints
+
+- `next.config.mjs` sets `output: "export"` with unoptimized images: the site is fully static
+  and served from GitHub Pages under `neioox.github.io/landing` (`baseURL` in
+  `src/once-ui/resources/config.js`). No API routes, server actions, or anything needing a Node
+  server at runtime.
+- `.github/workflows/nextjs.yml` builds and deploys on every push to `main`;
+  `actions/configure-pages` injects the `basePath` at build time, so don't hardcode one.
+- Anything time-dependent (age, "time in job", repo lists) must be computed in the browser in a
+  `'use client'` component, never at build time, or it goes stale until the next deploy.
+  See `src/lib/time.ts` and `src/hooks/useNow.ts`.
+
+## Architecture
+
+- `src/app/layout.tsx` – Once UI shell: global Once UI styles + `src/styles/landing.scss`,
+  `<html>` data attributes from `style` in `src/once-ui/resources/config.js` and metadata/OG/JSON-LD
+  from the same config. No `Background` (the dot grid and glow were removed on purpose).
+- `src/app/page.tsx` – the whole page: `Nav`, then one `<section id=...>` per module in
+  `src/modules/`, then `Footer`. Loads Space Grotesk as `--font-display`.
+- **Content lives in data files, not components.**
+  - `src/data/site.ts` – all personal content (name, role, birthday, about text, journey steps,
+    links, contact form endpoint). Empty link strings hide their buttons.
+  - `src/data/sections.ts` – section ids/labels for the nav. Adding or
+    renaming a section means updating this **and** the matching `<section id>` in `page.tsx`.
+  - Tech stack chips are a `TECH` array inside `src/modules/ProgrammingLangs.tsx`.
+- **Two languages, English and German.** Every visible text exists in both:
+  personal content in `site.ts` as `{ en, de }` pairs (`Localized` type), UI labels in
+  `src/i18n/strings.ts` (`STRINGS.en` / `STRINGS.de`; `de` is typed against `en`, so a missing
+  key fails the build). Components read them via `useLang()` from `src/i18n/LangProvider.tsx`,
+  so anything that shows text is a `'use client'` component. The static HTML is English; the
+  language is picked in the browser (`?lang=de|en`, then the saved choice in localStorage, then
+  the browser language) and switched with the EN/DE toggle in the nav. Date/duration formatting
+  in `src/lib/time.ts` takes the language too.
+- `src/modules/Projects.tsx` shows the hand-picked projects from `src/data/projects.ts`
+  (description, tags, logo, featured/private flags, extra links) and adds live language/stars/last push
+  from the GitHub API (`site.githubUser`) in the browser. Project logo images live in
+  `src/assets/projects/` and are imported (not put in `public/`) so they get the basePath.
+  The Hero avatar is `github.com/<githubUser>.png`.
+- `src/modules/Contact.tsx` posts to `site.contactEndpoint` (e.g. Formspree) or falls back to a
+  `mailto:` using `site.links.email`.
+- Motion helpers: `src/hooks/useMotion.ts` (`useReducedMotion`, `useActiveSection`). There are
+  no scroll reveals, typewriter, text scramble or cursor spotlights any more: content renders
+  right away. The drifting tech rows live in `ProgrammingLangs.tsx` (`MarqueeRow`).
+- `src/once-ui/` is the vendored Once UI design system (components, tokens, styles). The landing
+  page itself mostly uses plain markup with `lp-`-prefixed classes from
+  `src/styles/landing.scss`; Once UI is used for the layout shell and theme.
+- Path alias: `@/*` → `src/*`.
+
+## Styling and design
+
+`DESIGN.md` is the design spec (colors, type, components, motion, do/don't) and must be updated
+when `src/styles/landing.scss` variables or the Once UI theme in `config.js` change. Key rules:
+
+- One accent: solid red `#ff4757` (`$accent`). The red → purple gradient (to `$accent-2`
+  `#9b5cff`) is used only on the avatar ring, the name in the hero, the nav selection
+  (section pill, current language) and the heading underlines. No glows, neon, other gradient text, glass (blurred
+  translucent) cards or background grids; no blue/cyan/amber accents (brand colors on tech
+  stack icons excepted).
+- Motion where something changes (nav highlight, hovers), plus 2 slow idle animations: the
+  gradient flowing through the name in the hero and the drifting, draggable tech stack rows.
+  No other idle animations, no appear-on-scroll effects.
+- One font: Space Grotesk; UI text uses the `@include ui;` mixin. No monospace/terminal fonts
+  or ASCII art.
+- Every icon comes from Phosphor (`react-icons/pi`), tech stack chips included.
+- All motion must respect `prefers-reduced-motion`; pointer effects only on fine pointers.
+- Breakpoints for SCSS come from `src/once-ui/styles/breakpoints.scss`, injected globally via
+  PostCSS (`postcss-custom-media`).

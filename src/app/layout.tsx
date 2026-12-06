@@ -1,12 +1,13 @@
 import "@/once-ui/styles/index.scss";
 import "@/once-ui/tokens/index.scss";
+import "@/styles/landing.scss";
 
 import classNames from 'classnames';
 import { Metadata } from "next";
 
 import { baseURL, style, meta, og, schema, social } from "@/once-ui/resources/config";
 
-import { Background, Flex } from '@/once-ui/components';
+import { Flex } from '@/once-ui/components';
 
 import { Inter } from 'next/font/google';
 import { Roboto_Mono } from 'next/font/google';
@@ -31,7 +32,7 @@ const secondary: FontConfig | undefined = undefined;
 const tertiary: FontConfig | undefined = undefined;
 
 export async function generateMetadata(): Promise<Metadata> {
-	const metadataBase = new URL('https://example.com'); // Use a static URL or environment variable
+	const metadataBase = new URL('https://' + baseURL);
 
 	return {
 		title: meta.title,
@@ -97,20 +98,7 @@ export default function RootLayout({
 			<Flex
 				as="body"
 				fillWidth fillHeight margin="0" padding="0">
-				<Background
-					style={{ zIndex: '-1' }}
-					position="fixed"
-					mask="cursor"
-					dots={{
-						display: true,
-						opacity: 0.4,
-						size: '20',
-					}}
-					gradient={{
-						display: true,
-						opacity: 0.4,
-					}} />
-				<Flex flex={1} direction="column">
+				<Flex flex={1} direction="column" style={{ minWidth: 0 }}>
 					{children}
 				</Flex>
 			</Flex>

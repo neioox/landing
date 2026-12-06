@@ -1,20 +1,50 @@
-// File: components/AboutMe.js
+'use client';
+
 import React from 'react';
-import { Flex, RevealFx, Text } from "@/once-ui/components";
-import {Heading} from "../once-ui/components";
+import { site } from '@/data/site';
+import Age from '@/components/Age';
+import Since from '@/components/Since';
+import { useLang } from '@/i18n/LangProvider';
+import { formatDate, parseDate } from '@/lib/time';
 
-const AboutMe = () => {
-    return (
-        <Flex direction="column" alignItems="center" justifyContent="center" style={{ marginTop: "30px" }}>
-            <Heading variant="display-strong-s" style={{ fontWeight: "bold", marginBottom: "16px", textShadow: "0 0 5px rgba(255, 255, 255, 0.8)" }}>About Me</Heading>
-            <Text variant="body-default-m"  style={{ textAlign: "center", maxWidth: "1000px", fontSize: "19px" , color: "#D8D8D8" }}>
-                Hi, I'm Niclas, a passionate software developer with a love for creating dynamic and engaging web applications.
-                I have experience working with a variety of programming languages and frameworks, including Java,  JavaScript, Python, and React.
-                I enjoy problem-solving and continuously learning new technologies to improve my skills.
-                When I'm not coding, you can find me exploring the latest tech trends, contributing to open source projects, or enjoying a good book.
-            </Text>
-        </Flex>
-    );
-};
+/** About section: a short bio next to a few quick facts. */
+export default function AboutMe() {
+	const { lang, t } = useLang();
 
-export default AboutMe;
+	const facts: { label: string; value: React.ReactNode }[] = [
+		{ label: t.about.role, value: site.role[lang] },
+		{ label: t.about.age, value: <Age birthday={site.birthday} /> },
+		{ label: t.about.born, value: formatDate(parseDate(site.birthday), lang) },
+		{
+			label: t.about.codingSince,
+			value: (
+				<>
+					{site.codingSince} <span className="lp-dim">· <Since date={site.codingSince} /></span>
+				</>
+			),
+		},
+		{ label: t.about.speaks, value: site.speaks[lang] },
+		{ label: 'GitHub', value: `@${site.githubUser}` },
+	];
+
+	return (
+		<>
+			<h2 className="lp-h2 lp-center">{t.about.title}</h2>
+			<div className="lp-about">
+				<div className="lp-about__bio">
+					{site.about[lang].map((text) => (
+						<p key={text}>{text}</p>
+					))}
+				</div>
+				<dl className="lp-about__facts">
+					{facts.map((f) => (
+						<div key={f.label}>
+							<dt>{f.label}</dt>
+							<dd>{f.value}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+		</>
+	);
+}
