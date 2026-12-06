@@ -1,48 +1,82 @@
-# **Once UI for Next.js**
+# Niclas · personal landing page
 
-<span style="font-size: 22px;">Once UI is a lightweight, versatile design system with easy customization and practical components.
-<br>
+My personal landing page: a single, bilingual (English / German) page about me, my journey,
+the tech I work with and the things I've built.
 
-![Once UI](public/images/cover.png)
+**Live:** [neioox.github.io/landing](https://neioox.github.io/landing)
 
-<span style="font-size: 18px;">Start building your Next.js app in minutes with:</span> 
-* **A robust token and style system** that simplifies customization and ensures consistency. 
-* **A copy-and-paste component library** that integrates seamlessly into your project.
-* **Interactive documentation** to apply your branding and set component properties.
-<br><br>
+## The page
 
-# **Documentation**
-The documentation is available at [once-ui.com/docs](https://once-ui.com/docs).
-<br><br>
+- **Hero** – my GitHub profile picture in a red → purple ring, my name (in the same gradient)
+  and role, and two buttons.
+- **About me** – a short bio and quick facts. My age is worked out in the visitor's browser, so
+  it never goes stale.
+- **Journey** – a timeline from teaching myself Java for Minecraft to working as a software
+  engineer, with a live "for how long" on the current step.
+- **Stack** – two slowly drifting, draggable rows of technology chips.
+- **Projects** – hand-picked projects with live language, stars and last update from the
+  GitHub API.
+- **Contact** – a contact form (via Formspree) plus links.
 
-# **Authors**
-Connect with us!
+Around it: a floating nav that highlights the current section and an EN/DE switch. Content
+shows right away; the little motion there is respects `prefers-reduced-motion`.
 
-Lorant One: [Site](https://lorant.one), [Threads](https://www.threads.net/@lorant.one), [LinkedIn](https://www.linkedin.com/in/lorant-one/)  
-Zsofia Komaromi: [Site](https://zsofia.pro), [Threads](https://www.threads.net/@zsofia_kom), [LinkedIn](https://www.linkedin.com/in/zsofiakomaromi/)
-<br><br>
+## Design
 
-# **Get involved**
-- Join the [Design Engineers Club](https://discord.com/invite/5EyAQ4eNdS) on Discord to connect with designers, developers and share your projects.
-- Report a [bug](https://github.com/once-ui-system/nextjs-starter/issues/new?labels=bug&template=bug_report.md).
-- Submit a [feature request](https://github.com/once-ui-system/nextjs-starter/issues/new?labels=feature%20request&template=feature_request.md).
-<br><br>
+Dark and plain, with one solid red accent `#ff4757`. The red → purple gradient is kept for
+the avatar ring, my name, the nav selection and the heading underlines. One typeface (Space Grotesk) and one icon set
+([Phosphor](https://phosphoricons.com)).
+The full spec (colors, type, components, motion, do's and don'ts) is in [DESIGN.md](DESIGN.md).
 
-# **License**
+## Built with
 
-Distributed under the MIT License. See `LICENSE.txt` for more information.
-<br><br>
+- [Next.js 14](https://nextjs.org) (App Router) as a fully static export
+- [Once UI](https://once-ui.com) for the layout shell and theme
+- SCSS for the page itself (`src/styles/landing.scss`)
+- [Phosphor icons](https://phosphoricons.com) via `react-icons`
+- [Formspree](https://formspree.io) for the contact form
+- GitHub Pages + GitHub Actions for hosting and deploys
 
-# **Once UI for Figma**
+## Getting started
 
-Once UI is also available for Figma.  
-Design and prototype entire products from scratch in hours. Use the same tokens and components as the Next.js design system.
+Needs Node.js 20.
 
-Grab a copy from the [Figma Community](https://figma.com/).
-<br><br>
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # static export into out/
+```
 
-# **Deploy your project**
+Don't run `npm run build` while the dev server is running: both use `.next/`, and the dev server
+starts failing until it is restarted.
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/76DR9Q?referralCode=QW2HBC)
+## Making it your own
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fonce-ui-system%2Fnextjs-starter&redirect-url=https%3A%2F%2Fonce-ui.com%2Fdocs%2F)
+All content lives in data files, not in the components:
+
+| File | What's in it |
+| --- | --- |
+| `src/data/site.ts` | Name, role, birthday, bio, journey, links, contact form endpoint. Every visible text is an `{ en, de }` pair. Empty links hide their buttons. |
+| `src/data/projects.ts` | The projects, in order: description, tags, logo, featured/private flags, extra links. |
+| `src/data/sections.ts` | Section ids and labels for the nav. |
+| `src/i18n/strings.ts` | UI labels in English and German. A missing German key fails the build. |
+| `src/modules/ProgrammingLangs.tsx` | The tech stack chips (`TECH`). |
+
+The language is picked in the browser: `?lang=de` / `?lang=en`, then the visitor's saved
+choice, then the browser language.
+
+**Contact form:** create a form on [formspree.io](https://formspree.io) and put its endpoint
+in `contactEndpoint` in `src/data/site.ts`. Without one, the form opens the visitor's mail app
+instead (needs `links.email`).
+
+## Deployment
+
+Every push to `main` builds the site and deploys it to GitHub Pages
+(`.github/workflows/nextjs.yml`). The workflow sets the `/landing` base path, so don't hardcode
+one. Because the site is static, anything time-dependent (age, durations, GitHub stats) is
+computed in the browser.
+
+## Credits & license
+
+Built on the [Once UI Next.js starter](https://github.com/once-ui-system/nextjs-starter) by
+Lorant One and Zsofia Komaromi. Released under the [MIT License](LICENSE).

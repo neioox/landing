@@ -1,150 +1,47 @@
 import React from 'react';
-import {
-	Heading,
-	Text,
-	Flex,
-	Button,
-	Avatar,
-	LetterFx,
-	RevealFx,
-} from '@/once-ui/components';
-import Link from 'next/link';
-import ProgrammingLangs from '@/modules/ProgrammingLangs';
 import { Space_Grotesk } from 'next/font/google';
+import Nav from '@/components/Nav';
+import Footer from '@/components/Footer';
+import { LangProvider } from '@/i18n/LangProvider';
+import Hero from '@/modules/Hero';
 import AboutMe from '@/modules/AboutMe';
-import Project from '@/components/Project';
+import Journey from '@/modules/Journey';
+import ProgrammingLangs from '@/modules/ProgrammingLangs';
 import Projects from '@/modules/Projects';
+import Contact from '@/modules/Contact';
 
-const spaceGrotsk = Space_Grotesk({ subsets: ['latin'] });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' });
 
 export default function Home() {
 	return (
-		<Flex
-			fillWidth
-			paddingTop="l"
-			paddingX="l"
-			direction="column"
-			alignItems="center"
-			flex={1}
-			className={spaceGrotsk.className}
-		>
-			<Flex
-				position="relative"
-				as="section"
-				overflow="hidden"
-				fillWidth
-				minHeight="0"
-				maxWidth={68}
-				direction="column"
-				alignItems="center"
-				flex={1}
-			>
-				<Flex
-					as="main"
-					direction="column"
-					justifyContent="center"
-					fillWidth
-					fillHeight
-					padding="l"
-					gap="l"
-				>
-					<Flex
-						mobileDirection="column"
-						fillWidth
-						gap="24"
-						alignItems="center"
-						justifyContent="center"
-					>
-						<Flex direction="column" alignItems="center">
-							<img height={200}
-								 width={200}
+		<LangProvider>
+			<div className={`lp ${spaceGrotesk.variable}`}>
+				<Nav />
 
-								src="./images/niclas.webp"
+				<Hero />
 
-							/>
-							<Heading
-								wrap="balance"
-								variant="display-strong-s"
-								style={{ marginTop: '16px' }}
-							>
-								<LetterFx
-									trigger={'instant'}
-									className={'font-code'}
-									style={{
-										textShadow:
-											'0 0 5px rgba(255, 255, 255, 0.8)',
-									}}
-								>
-									Hey i am Niclas
-								</LetterFx>
-							</Heading>
-						</Flex>
-					</Flex>
-
+				<section id="about" className="lp-section">
 					<AboutMe />
+				</section>
 
+				<section id="journey" className="lp-section">
+					<Journey />
+				</section>
 
-					<Flex direction="column" alignItems="center" justifyContent="center" style={{ marginTop: '24px', textAlign: 'center' }}>
+				<section id="stack" className="lp-section">
+					<ProgrammingLangs />
+				</section>
 
-						<RevealFx speed={'medium'} delay={0} translateY={0} trigger>
-							<ProgrammingLangs />
-						</RevealFx>
-					</Flex>
+				<section id="projects" className="lp-section">
+					<Projects />
+				</section>
 
+				<section id="contact" className="lp-section lp-section--last">
+					<Contact />
+				</section>
 
-				</Flex>
-			</Flex>
-
-			<Heading
-				variant="display-strong-m"
-				style={{
-					textAlign: 'center',
-					fontWeight: 'bold',
-					marginBottom: '20px',
-					textShadow: '0 0 5px rgba(255, 255, 255, 0.8)',
-				}}
-			>
-				Coming soon...
-			</Heading>
-
-			<Flex
-				as="footer"
-				position="relative"
-				fillWidth
-				paddingX="l"
-				paddingY="m"
-				justifyContent="space-between"
-			>
-				<Text variant="body-default-s" onBackground="neutral-weak">
-					©   {new Date().getFullYear()}{' Niclas '}
-				</Text>
-				<Flex gap="12">
-					<Button
-						href="https://github.com/neioox"
-						prefixIcon="github"
-						size="s"
-						variant="tertiary"
-					>
-						GitHub
-					</Button>
-					<Button
-						href="https://discord.gg/7CQbXjBy9b"
-						prefixIcon="discord"
-						size="s"
-						variant="tertiary"
-					>
-						Discord
-					</Button>
-					<Button
-						href="mailto:neioox@protonmail.com"
-						prefixIcon={'mail'}
-						size="s"
-						variant="tertiary"
-					>
-						Mail
-					</Button>
-							</Flex>
-			</Flex>
-		</Flex>
+				<Footer />
+			</div>
+		</LangProvider>
 	);
 }

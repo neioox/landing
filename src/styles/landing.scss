@@ -1,0 +1,1073 @@
+// Landing page styles. Prefixed `lp-` to stay out of Once UI's way.
+
+// UI text (nav, buttons, labels, pills): the display font, set bold
+$ui-font: var(--font-display), var(--font-primary), system-ui, sans-serif;
+
+@mixin ui {
+	font-family: $ui-font;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+$accent: #ff4757;
+$accent-2: #9b5cff;
+$text: #ececef;
+$muted: #9497a0;
+$line: rgba(255, 255, 255, 0.1);
+$card: #131418;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+.lp {
+	width: 100%;
+	color: $text;
+	font-family: var(--font-display), var(--font-primary), system-ui, sans-serif;
+	overflow-x: clip;
+
+	a {
+		color: $accent;
+	}
+}
+
+.lp pre {
+	margin: 0;
+}
+
+.lp-dim {
+	color: $muted;
+}
+
+.lp-accent {
+	color: $accent;
+}
+
+.lp-center {
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.lp-h2 {
+	font-size: clamp(28px, 4.2vw, 48px);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	margin: 0 0 12px;
+
+	&::after {
+		content: '';
+		display: block;
+		width: clamp(120px, 18vw, 200px);
+		height: 3px;
+		margin-top: 14px;
+		border-radius: 3px;
+		background: linear-gradient(90deg, $accent, $accent-2);
+	}
+}
+
+.lp-lead {
+	color: $muted;
+	font-size: 17px;
+	margin: 0 0 32px;
+	line-height: 1.6;
+}
+
+// ───────────────────────── nav
+
+.lp-nav {
+	position: fixed;
+	z-index: 50;
+	top: 14px;
+	left: 0;
+	right: 0;
+	display: flex;
+	justify-content: center;
+	padding: 0 12px;
+	pointer-events: none; // only the bar itself takes clicks
+	@include ui;
+	font-size: 14px;
+
+	a {
+		color: $text;
+		text-decoration: none !important;
+	}
+
+	// the floating glass pill
+	&__bar {
+		pointer-events: auto;
+		display: flex;
+		align-items: center;
+		gap: clamp(8px, 2vw, 20px);
+		padding: 6px 6px 6px 20px;
+		position: relative;
+		border-radius: 999px;
+		// plain dark glass: the color is saved for the active section pill
+		background: rgba(16, 14, 20, 0.65);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(16px) saturate(140%);
+		-webkit-backdrop-filter: blur(16px) saturate(140%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 30px rgba(0, 0, 0, 0.3);
+		transition: box-shadow 0.4s, background 0.4s;
+	}
+
+	&.is-scrolled &__bar {
+		background: rgba(16, 14, 20, 0.8);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 40px rgba(0, 0, 0, 0.5);
+	}
+
+	&__logo {
+		font-weight: 700;
+		font-size: 15px;
+		white-space: nowrap;
+		color: $text;
+	}
+
+	&__links {
+		position: relative;
+		display: flex;
+		align-items: center;
+		padding: 3px;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.18);
+
+		a {
+			position: relative;
+			z-index: 1;
+			padding: 7px 14px;
+			border-radius: 999px;
+			color: rgba(236, 236, 239, 0.65);
+			white-space: nowrap;
+			transition: color 0.25s;
+
+			&:hover {
+				color: $text;
+			}
+
+			// dark text on the gradient highlight (white would be under 3:1 on the red end)
+			&.is-active {
+				color: #12060a;
+			}
+		}
+	}
+
+	// highlight that slides to the active link (position set in Nav.tsx)
+	&__pill {
+		position: absolute;
+		top: 3px;
+		bottom: 3px;
+		left: 0;
+		border-radius: 999px;
+		background: linear-gradient(90deg, $accent, $accent-2);
+		opacity: 0;
+		transition: transform 0.5s $ease, width 0.5s $ease, opacity 0.3s;
+
+		&.is-on {
+			opacity: 1;
+		}
+	}
+
+	// EN / DE language switch; the current language sits on a translucent red → purple gradient
+	&__lang {
+		display: flex;
+		flex: none;
+		padding: 3px;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.18);
+
+		button {
+			@include ui;
+			padding: 5px 9px;
+			border: 0;
+			border-radius: 999px;
+			background: none;
+			color: rgba(236, 236, 239, 0.55);
+			font-size: 12px;
+			letter-spacing: 0.06em;
+			cursor: pointer;
+			transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+
+			&:hover {
+				color: $text;
+			}
+
+			&:focus-visible {
+				outline: 2px solid $accent;
+				outline-offset: 1px;
+			}
+
+			&.is-active {
+				color: $text;
+				background: linear-gradient(90deg, rgba(255, 71, 87, 0.35), rgba(155, 92, 255, 0.35));
+				box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+			}
+		}
+	}
+
+	&__icon {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		flex: none;
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: rgba(0, 0, 0, 0.2);
+		font-size: 16px;
+		transition: border-color 0.25s, background 0.25s, color 0.25s;
+
+		&:hover {
+			color: $accent;
+			border-color: rgba(255, 71, 87, 0.5);
+			background: rgba(255, 71, 87, 0.08);
+		}
+	}
+
+	@media (max-width: 640px) {
+		top: 10px;
+
+		&__bar {
+			max-width: 100%;
+			padding: 4px;
+			gap: 4px;
+		}
+		&__logo,
+		&__icon {
+			display: none;
+		}
+		// too narrow for every link: the row scrolls sideways (Nav.tsx keeps the active one in view)
+		&__links {
+			min-width: 0;
+			overflow-x: auto;
+			scrollbar-width: none;
+			-webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+			mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+			background: none;
+			padding: 0;
+			font-size: 12px;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+
+			a {
+				padding: 7px 10px;
+			}
+		}
+		&__pill {
+			top: 0;
+			bottom: 0;
+		}
+		&__lang {
+			padding: 2px;
+
+			button {
+				padding: 5px 7px;
+				font-size: 11px;
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lp-nav__pill {
+		transition: none;
+	}
+}
+
+// ───────────────────────── hero
+
+.lp-hero {
+	position: relative;
+	min-height: 100svh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 110px clamp(16px, 4vw, 48px) 90px;
+	overflow: hidden;
+
+	&__inner {
+		position: relative;
+		width: 100%;
+		max-width: 1200px;
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: clamp(24px, 4vw, 64px);
+		align-items: center;
+
+		@media (max-width: 900px) {
+			grid-template-columns: 1fr;
+			text-align: center;
+			justify-items: center;
+		}
+	}
+
+	&__portrait {
+		position: relative;
+		width: 100%;
+		max-width: 480px;
+		display: flex;
+		justify-content: center;
+	}
+
+	&__title {
+		font-size: clamp(28px, 4vw, 52px);
+		font-weight: 700;
+		margin: 18px 0 8px;
+		letter-spacing: -0.02em;
+	}
+
+	// the name in the title, in a red → magenta → purple gradient that slowly flows sideways
+	// (no glow). The gradient starts and ends on red and repeats, so shifting it by its own
+	// width (200% at this size) loops without a jump.
+	&__name {
+		background: linear-gradient(90deg, $accent, #d14fd8, $accent-2, #d14fd8, $accent);
+		background-size: 200% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: lp-name-flow 6s linear infinite;
+	}
+
+	&__role {
+		@include ui;
+		font-size: clamp(15px, 1.6vw, 20px);
+		color: $accent;
+		margin: 0 0 32px;
+	}
+
+	&__cta {
+		display: flex;
+		gap: 14px;
+		flex-wrap: wrap;
+
+		@media (max-width: 900px) {
+			justify-content: center;
+		}
+	}
+}
+
+// ───────────────────────── hero avatar: the GitHub picture in the red → purple ring
+// (the only gradient on the page, kept still)
+
+.lp-orb {
+	--size: clamp(220px, 26vw, 340px);
+	position: relative;
+	width: var(--size);
+	height: var(--size);
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: $card;
+	// hover tilt: --rx/--ry are set from the cursor position in Hero.tsx
+	transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+	transition: transform 0.3s $ease;
+
+	// gradient ring: a conic gradient masked down to a 3px band
+	&__ring {
+		position: absolute;
+		inset: -6px;
+		border-radius: 50%;
+		padding: 3px;
+		background: conic-gradient(from 0deg, $accent, #d14fd8, $accent-2, rgba(155, 92, 255, 0.15) 70%, $accent);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+	}
+
+	&__avatar {
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		object-fit: cover;
+		user-select: none;
+	}
+
+	// shown if the GitHub image can't load
+	&__fallback {
+		font-size: calc(var(--size) * 0.4);
+		font-weight: 700;
+		color: $accent;
+	}
+}
+
+@keyframes lp-name-flow {
+	to {
+		background-position: 200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lp-orb {
+		transition: none;
+	}
+	.lp-hero__name {
+		animation: none;
+	}
+}
+
+// ───────────────────────── buttons + cards
+
+.lp-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 20px;
+	@include ui;
+	font-size: 14px;
+	color: $text !important;
+	text-decoration: none !important;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.03);
+	overflow: hidden;
+	isolation: isolate;
+	transition: border-color 0.25s, color 0.25s;
+
+	// red fill that fades in on hover
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: $accent;
+		opacity: 0;
+		transition: opacity 0.25s ease;
+		z-index: -1;
+	}
+
+	&:hover {
+		color: #12060a !important;
+		border-color: $accent;
+
+		&::before {
+			opacity: 1;
+		}
+	}
+
+	&--solid {
+		border-color: $accent;
+		color: $accent !important;
+	}
+
+	&--icon svg {
+		font-size: 18px;
+	}
+}
+
+.lp-card {
+	position: relative;
+	background: $card;
+	border: 1px solid $line;
+	border-radius: 12px;
+}
+
+// ───────────────────────── sections
+
+.lp-section {
+	position: relative;
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: clamp(64px, 10vw, 120px) clamp(16px, 4vw, 48px);
+
+	&--last {
+		padding-bottom: 60px;
+	}
+}
+
+// ───────────────────────── about
+
+.lp-about {
+	// no card: sits directly on the page background
+	max-width: 960px;
+	margin: 24px auto 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: clamp(24px, 4vw, 56px);
+	text-align: left;
+
+	@media (max-width: 760px) {
+		grid-template-columns: 1fr;
+	}
+
+	&__bio p {
+		margin: 0 0 14px;
+		font-size: 17px;
+		line-height: 1.7;
+		color: #d6d8de;
+
+		&:first-child {
+			font-size: 19px;
+			color: $text;
+		}
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	&__facts {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding-left: clamp(0px, 3vw, 32px);
+		border-left: 1px solid $line;
+
+		@media (max-width: 760px) {
+			padding-left: 0;
+			padding-top: 20px;
+			border-left: 0;
+			border-top: 1px solid $line;
+		}
+
+		dt {
+			font-size: 12px;
+			text-transform: uppercase;
+			letter-spacing: 0.12em;
+			color: $muted;
+			margin-bottom: 4px;
+		}
+
+		dd {
+			margin: 0;
+			font-size: 16px;
+		}
+	}
+}
+
+// ───────────────────────── journey (timeline)
+
+.lp-journey {
+	position: relative;
+	max-width: 820px;
+	margin: 40px auto 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
+
+	// the rail
+	&::before {
+		content: '';
+		position: absolute;
+		top: 8px;
+		bottom: 8px;
+		left: 0;
+		width: 2px;
+		border-radius: 2px;
+		background: rgba(255, 255, 255, 0.14);
+	}
+
+	&__item {
+		position: relative;
+		padding-left: clamp(18px, 3vw, 32px);
+	}
+
+	&__card {
+		padding: clamp(18px, 3vw, 26px);
+	}
+
+	// header row: icon + date / title / place
+	&__head {
+		display: flex;
+		align-items: flex-start;
+		gap: clamp(14px, 2.4vw, 20px);
+	}
+
+	&__heading {
+		min-width: 0;
+	}
+
+	// bare Phosphor duotone icon, in red
+	&__icon {
+		flex: none;
+		display: flex;
+		color: $accent;
+
+		svg {
+			width: clamp(30px, 4vw, 36px);
+			height: auto;
+		}
+	}
+
+	&__when {
+		@include ui;
+		margin: 0 0 6px;
+		font-size: 13px;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		color: $accent;
+	}
+
+	&__title {
+		margin: 0;
+		font-size: clamp(18px, 2.2vw, 22px);
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	&__place {
+		margin: 4px 0 12px;
+		font-size: 14px;
+	}
+
+	&__text {
+		margin: 0 0 14px;
+		font-size: 16px;
+		line-height: 1.65;
+		color: #d6d8de;
+	}
+
+	&__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			@include ui;
+			padding: 4px 12px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.06);
+			font-size: 12px;
+			color: #c0c3ca;
+		}
+	}
+}
+
+// ───────────────────────── stack
+
+.lp-stack {
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+// tech stack: two endlessly drifting, draggable rows of chips (ProgrammingLangs.tsx)
+.lp-marquee {
+	overflow-x: auto;
+	scrollbar-width: none;
+	padding: 5px 0;
+	cursor: grab;
+	user-select: none;
+	touch-action: pan-y;
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	&.is-dragging {
+		cursor: grabbing;
+	}
+
+	& + & {
+		margin-top: 8px;
+	}
+
+	&__track {
+		display: flex;
+		gap: 12px;
+		width: max-content;
+	}
+}
+
+.lp-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 18px 8px 12px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.06);
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	color: $text;
+
+	// bare Phosphor duotone icon in the brand color (--c, set inline)
+	&__icon {
+		display: grid;
+		place-items: center;
+		color: var(--c);
+		font-size: 20px;
+	}
+}
+
+// ───────────────────────── projects
+
+.lp-proj-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+	margin-bottom: 40px;
+
+	&--featured {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 18px;
+		margin-bottom: 56px;
+	}
+
+	@media (max-width: 1024px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 760px) {
+		&,
+		&--featured {
+			grid-template-columns: 1fr;
+		}
+	}
+}
+
+.lp-proj-more {
+	@include ui;
+	margin: 0 0 18px;
+	font-size: 18px;
+	color: $text;
+}
+
+.lp-proj {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 20px;
+
+	&--featured {
+		gap: 16px;
+		padding: 26px 24px 22px;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+
+	&__logo {
+		flex: none;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		object-fit: contain;
+
+		.lp-proj--featured & {
+			width: 60px;
+			height: 60px;
+			border-radius: 16px;
+		}
+
+		// projects without their own logo get a bare Phosphor duotone icon in red
+		&--icon {
+			display: grid;
+			place-items: center;
+			color: $accent;
+
+			svg {
+				width: 34px;
+				height: 34px;
+
+				.lp-proj--featured & {
+					width: 44px;
+					height: 44px;
+				}
+			}
+		}
+	}
+
+	// the whole card opens the repo (stretched link), so show it on hover
+	transition: border-color 0.25s;
+
+	&:has(&__link):hover {
+		border-color: rgba(255, 71, 87, 0.55);
+	}
+
+	&__titles {
+		min-width: 0;
+	}
+
+	&__name {
+		margin: 0;
+		font-size: 18px;
+		@include ui;
+		word-break: break-word;
+
+		.lp-proj--featured & {
+			font-size: 22px;
+		}
+	}
+
+	&__link {
+		color: $text !important;
+		text-decoration: none;
+
+		// stretched link: the whole card opens the repo
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	&:has(&__link:focus-visible) {
+		outline: 2px solid $accent;
+		outline-offset: 3px;
+	}
+
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+		margin: 4px 0 0;
+		@include ui;
+		font-size: 12px;
+		color: $muted;
+
+		span {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+		}
+	}
+
+	&__desc {
+		margin: 0;
+		color: #c0c3ca;
+		line-height: 1.55;
+		flex: 1;
+		font-size: 14px;
+
+		.lp-proj--featured & {
+			font-size: 15px;
+		}
+	}
+
+	&__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			@include ui;
+			padding: 3px 10px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.06);
+			font-size: 11px;
+			color: #c0c3ca;
+		}
+	}
+
+	// sit above the stretched link so they stay clickable
+	&__links {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 2px;
+
+		a,
+		.lp-proj__private {
+			@include ui;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 999px;
+			border: 1px solid $line;
+			font-size: 12px;
+			color: $text !important;
+			text-decoration: none;
+			transition: border-color 0.3s, background 0.3s;
+		}
+
+		// not a link: muted, no hover
+		.lp-proj__private {
+			color: $muted !important;
+			border-style: dashed;
+		}
+
+		a {
+			&:hover,
+			&:focus-visible {
+				border-color: rgba(255, 71, 87, 0.55);
+				background: rgba(255, 71, 87, 0.08);
+			}
+		}
+	}
+}
+
+// ───────────────────────── contact + footer
+
+.lp-contact {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+
+	&__form {
+		width: 100%;
+		max-width: 680px;
+	}
+
+	&__links {
+		margin-top: 40px;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px;
+	}
+}
+
+// contact form
+.lp-form {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: clamp(22px, 4vw, 36px);
+	background: $card;
+	border: 1px solid $line;
+	border-radius: 14px;
+	text-align: left;
+
+	&__row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 18px;
+
+		@media (max-width: 560px) {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	&__trap {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	&__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	&__note {
+		margin: 0;
+		font-size: 12px;
+	}
+
+	.lp-btn:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+		pointer-events: none;
+	}
+
+	&--done {
+		align-items: center;
+		text-align: center;
+		gap: 10px;
+
+		p {
+			margin: 0;
+		}
+
+		.lp-btn {
+			margin-top: 10px;
+		}
+	}
+
+	&__sent {
+		@include ui;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 18px;
+	}
+}
+
+.lp-field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	&__label {
+		@include ui;
+		font-size: 12px;
+		color: $muted;
+		transition: color 0.3s;
+	}
+
+	input,
+	textarea {
+		width: 100%;
+		padding: 12px 14px;
+		font: inherit;
+		font-size: 15px;
+		color: $text;
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid $line;
+		border-radius: 8px;
+		outline: none;
+		resize: vertical;
+		transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+
+		&::placeholder {
+			color: rgba(148, 151, 160, 0.6);
+		}
+
+		&:hover {
+			border-color: rgba(255, 255, 255, 0.2);
+		}
+
+		&:focus {
+			border-color: $accent;
+			background: rgba(255, 71, 87, 0.04);
+			box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.15);
+		}
+	}
+
+	&:focus-within &__label {
+		color: $text;
+	}
+}
+
+.lp-footer {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 20px 16px 48px;
+	@include ui;
+	font-size: 13px;
+	color: $muted;
+	text-align: center;
+
+	p {
+		margin: 0;
+	}
+}

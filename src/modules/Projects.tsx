@@ -1,53 +1,157 @@
-import React from 'react';
-import Project from "../components/Project";
-import { Flex } from "../once-ui/components";
+'use client';
 
-interface ProjectProps {
-    name: string;
-    description: string;
-    image: string;
-    side: "left" | "right";
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { PiGithubLogoBold, PiLockSimpleFill, PiStarFill } from 'react-icons/pi';
+import { projects, type Project } from '@/data/projects';
+import { site } from '@/data/site';
+import { useLang } from '@/i18n/LangProvider';
+import { timeAgo } from '@/lib/time';
+
+type RepoStats = { language: string | null; stars: number; pushedAt: string };
+
+/** Live stars, language and last push per repo name, from the GitHub API (empty until loaded or if it fails). */
+function useRepoStats() {
+	const [stats, setStats] = useState<Record<string, RepoStats>>({});
+
+	useEffect(() => {
+		let cancelled = false;
+		fetch(`https://api.github.com/users/${site.githubUser}/repos?per_page=100`)
+			.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			.then((all: { name: string; language: string | null; stargazers_count: number; pushed_at: string }[]) => {
+				if (cancelled) return;
+				const byName: Record<string, RepoStats> = {};
+				for (const r of all) {
+					byName[r.name.toLowerCase()] = { language: r.language, stars: r.stargazers_count, pushedAt: r.pushed_at };
+				}
+				setStats(byName);
+			})
+			.catch(() => {
+				// The cards are complete without stats, so a failed request just leaves them out.
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	return stats;
 }
 
-function Projects() {
-    const projectsData: ProjectProps[] = [
-        {
-            name: "Project One",
-            description: "This is the description for project one.",
-            image: "https://via.placeholder.com/100",
-            side: "left",
-        },
-        {
-            name: "Project Two",
-            description: "This is the description for project two.",
-            image: "https://via.placeholder.com/100",
-            side: "right",
-        },
-        {
-            name: "Project Three",
-            description: "This is the description for project three.",
-            image: "https://via.placeholder.com/100",
-            side: "left",
-        },
-    ];
-
-    return (
-
-
-<>
-
-            <Project name={"test"} description={"Lorem ipsum odor amet, consectetuer adipiscing elit. Efficitur gravida senectus, tempor nascetur bibendum turpis. Porta parturient ligula felis primis aliquet massa rutrum suspendisse. Per penatibus facilisis platea magna egestas felis urna sociosqu. Proin ultrices lectus conubia vitae ridiculus proin aliquet molestie. Sollicitudin egestas pellentesque cubilia natoque malesuada. Fringilla mi consequat quisque luctus, vivamus pharetra elementum mollis. Hendrerit id a sollicitudin volutpat mattis curabitur porta. Phasellus porttitor turpis magna pharetra imperdiet sed bibendum donec. Aliquet tristique nec laoreet, sit est varius. Scelerisque penatibus platea morbi posuere vestibulum aptent. Mus torquent porta natoque imperdiet aliquet auctor augue mus. Class justo quis ac, nam ultricies risus ultrices? In nullam senectus viverra faucibus parturient diam vitae aptent. Interdum lorem orci aptent finibus condimentum elementum; ac nisl. Pellentesque magna montes cras blandit per. Porta at porttitor fames blandit potenti magna ullamcorper. Potenti vivamus fusce class eros lobortis pretium elementum. Pharetra dolor fusce amet facilisis; eleifend lacus quam. Montes dolor facilisi tortor; purus sed viverra sagittis quis urna. Faucibus consectetur cubilia primis nascetur aliquet nullam morbi nam facilisi. Curae taciti etiam mattis facilisis mus euismod sed. Porta iaculis sit congue orci orci pulvinar. Est nostra arcu leo sed vestibulum egestas imperdiet diam. Enim ipsum nam cras montes elit vivamus. Netus faucibus ligula mauris elementum aliquam ultricies, taciti tortor. Gravida sem dictumst duis taciti suscipit dis. Nibh pharetra suscipit lobortis aptent eros magna libero parturient. Fusce sed mattis quisque tempus curae egestas habitasse. Dapibus ex leo gravida praesent velit orci. At maximus velit ultrices justo magnis ac. Aliquam facilisis ornare enim tortor congue iaculis. Integer libero vel fusce vestibulum metus tellus placerat? Risus et hendrerit scelerisque gravida cursus tellus condimentum lacus morbi. Aenean ut quam, non praesent efficitur enim auctor! Mattis accumsan eu mollis venenatis eu auctor. Inceptos sodales laoreet ornare ullamcorper sagittis. Etiam himenaeos platea sociosqu donec facilisis pellentesque sagittis interdum. Facilisis sollicitudin nisi eros suscipit nostra. Bibendum purus nam facilisi iaculis penatibus ullamcorper rhoncus ad dignissim. Tempus dictum elementum eleifend neque mi blandit eu tellus. Viverra odio nisl suscipit erat suspendisse consequat egestas natoque fringilla. Massa conubia felis ut gravida massa vivamus sem. Lectus quis lobortis lacus; primis rhoncus leo. Elementum nec proin varius iaculis duis. Aliquet venenatis etiam consequat enim cursus sem congue libero. Gravida nisi aliquam cras vehicula mattis efficitur, ac per. Fermentum tincidunt orci nullam, phasellus risus inceptos sem. Pretium curae facilisi magna nulla ullamcorper. Laoreet nulla pharetra eleifend facilisi eu congue facilisis. Nunc tempor tortor iaculis scelerisque faucibus ornare risus. Tellus at ac litora eros massa lorem cubilia. Tristique iaculis aliquet tortor eros magnis et ridiculus fringilla. Ridiculus maecenas per lacinia maecenas fames natoque praesent id? Nullam litora facilisi penatibus tellus vestibulum imperdiet. Nunc tempor scelerisque, ut habitasse nullam at. Eleifend fermentum praesent erat; habitant dictum vivamus accumsan auctor. Commodo aliquet est phasellus nec malesuada, aliquam felis viverra iaculis. Justo est sodales magna dolor torquent nostra duis vitae."} image={"https://via.placeholder.com/1600"} side="right">
-
-
-            </Project>
-
-        <Project name={"test"} description={"Lorem ipsum odor amet, consectetuer adipiscing elit. Lobortis nulla egestas nunc rutrum potenti. Ultricies arcu dictum ullamcorper posuere eget. Neque mus metus congue parturient rhoncus quis venenatis id ullamcorper. Nisl dolor potenti vestibulum dictum habitasse libero consequat vestibulum. Ex ac metus augue consectetur sagittis finibus ornare habitasse quam. Commodo eget mus dictum montes volutpat. Porta varius sem torquent finibus nibh aliquam aptent."} image={"https://via.placeholder.com/1600"} side="left">
-
-
-        </Project>
-</>
-
-    );
+function Logo({ logo }: { logo: Project['logo'] }) {
+	if (typeof logo === 'function') {
+		const Icon = logo;
+		return (
+			<span className="lp-proj__logo lp-proj__logo--icon" aria-hidden>
+				<Icon />
+			</span>
+		);
+	}
+	return <Image className="lp-proj__logo" src={logo} alt="" aria-hidden />;
 }
 
-export default Projects;
+function ProjectCard({ project, stats, featured }: { project: Project; stats?: RepoStats; featured: boolean }) {
+	const { lang, t } = useLang();
+	// private repos would 404 for visitors, so they get no link
+	const repoUrl = project.private ? null : `https://github.com/${site.githubUser}/${project.repo}`;
+	const hasLinks = (featured && repoUrl) || project.private || project.links;
+
+	return (
+		<article className={`lp-card lp-proj ${featured ? 'lp-proj--featured' : ''}`}>
+			<div className="lp-proj__head">
+				<Logo logo={project.logo} />
+				<div className="lp-proj__titles">
+					<h3 className="lp-proj__name">
+						{repoUrl ? (
+							// stretched over the whole card, so the card itself opens the repo
+							<a className="lp-proj__link" href={repoUrl} target="_blank" rel="noreferrer">
+								{project.name}
+							</a>
+						) : (
+							project.name
+						)}
+					</h3>
+					{stats && (
+						<p className="lp-proj__meta">
+							{stats.language && <span>{stats.language}</span>}
+							{stats.stars > 0 && (
+								<span>
+									<PiStarFill aria-hidden /> {stats.stars}
+								</span>
+							)}
+							<span>
+								{t.projects.updated} {timeAgo(stats.pushedAt, lang)}
+							</span>
+						</p>
+					)}
+				</div>
+			</div>
+
+			<p className="lp-proj__desc">{project.description[lang]}</p>
+
+			<ul className="lp-proj__tags">
+				{project.tags.map((tag) => (
+					<li key={tag}>{tag}</li>
+				))}
+			</ul>
+
+			{hasLinks && (
+				<div className="lp-proj__links">
+					{project.private && (
+						<span className="lp-proj__private">
+							<PiLockSimpleFill aria-hidden /> {t.projects.private}
+						</span>
+					)}
+					{featured && repoUrl && (
+						<a href={repoUrl} target="_blank" rel="noreferrer">
+							<PiGithubLogoBold aria-hidden /> {t.projects.source}
+						</a>
+					)}
+					{project.links?.map((l) => (
+						<a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+							{l.label[lang]} ↗
+						</a>
+					))}
+				</div>
+			)}
+		</article>
+	);
+}
+
+/** Hand-picked projects from src/data/projects.ts, with live GitHub stats added when they load. */
+export default function Projects() {
+	const stats = useRepoStats();
+	const { t } = useLang();
+	const featured = projects.filter((p) => p.featured);
+	const more = projects.filter((p) => !p.featured);
+	const statsFor = (p: Project) => stats[p.repo.toLowerCase()];
+
+	return (
+		<div className="lp-projects">
+			<h2 className="lp-h2">{t.projects.title}</h2>
+			<p className="lp-lead">{t.projects.lead}</p>
+
+			<div className="lp-proj-grid lp-proj-grid--featured">
+				{featured.map((p) => (
+					<ProjectCard key={p.repo} project={p} stats={statsFor(p)} featured />
+				))}
+			</div>
+
+			{more.length > 0 && (
+				<>
+					<h3 className="lp-proj-more">{t.projects.more}</h3>
+					<div className="lp-proj-grid">
+						{more.map((p) => (
+							<ProjectCard key={p.repo} project={p} stats={statsFor(p)} featured={false} />
+						))}
+					</div>
+				</>
+			)}
+
+			<div className="lp-center">
+				<a className="lp-btn" href={site.links.github} target="_blank" rel="noreferrer">
+					{t.projects.all}
+				</a>
+			</div>
+		</div>
+	);
+}
