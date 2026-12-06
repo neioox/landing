@@ -1,30 +1,97 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/useMotion';
 import { site } from '@/data/site';
 import { useLang } from '@/i18n/LangProvider';
+
+/** Tilt range in degrees: the avatar leans up to half of it with the cursor at its edge. */
+const TILT = 14;
+/** Spring for the tilt: stiffness and damping per second (mass 1), lightly underdamped. */
+const SPRING = { stiffness: 170, damping: 18 };
 
 export default function Hero() {
 	const reduced = useReducedMotion();
 	const { lang, t } = useLang();
 	const [avatarFailed, setAvatarFailed] = useState(false);
 
-	// Hover on the avatar: tilt toward the cursor (fine pointers only).
-	const onOrbMove = (e: React.PointerEvent<HTMLDivElement>) => {
-		if (e.pointerType !== 'mouse' || reduced) return;
-		const el = e.currentTarget;
-		const r = el.getBoundingClientRect();
-		const x = (e.clientX - r.left) / r.width; // 0..1
-		const y = (e.clientY - r.top) / r.height;
-		el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
-		el.style.setProperty('--ry', `${(x - 0.5) * 14}deg`);
-	};
-	const onOrbLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-		const el = e.currentTarget;
-		el.style.setProperty('--rx', '0deg');
-		el.style.setProperty('--ry', '0deg');
-	};
+	const orbRef = useRef<HTMLDivElement>(null);
+
+	// Hover on the avatar (mouse only): it tilts toward the cursor on a spring, so the tilt
+	// carries momentum and eases back when the cursor leaves. The transform is set directly on
+	// the element (not through CSS variables) so only it restyles, not its children.
+	useEffect(() => {
+		const el = orbRef.current;
+		if (!el || reduced) return;
+
+		let center: { x: number; y: number } | null = null; // measured once per hover, not per move
+		let target = { x: 0, y: 0 }; // degrees
+		let angle = { x: 0, y: 0 };
+		let vel = { x: 0, y: 0 };
+		let raf = 0;
+		let last = 0;
+
+		const write = () => {
+			el.style.transform = `perspective(700px) rotateX(${angle.x}deg) rotateY(${angle.y}deg)`;
+		};
+		const tick = (now: number) => {
+			const dt = Math.min(0.032, (now - last) / 1000);
+			last = now;
+			for (const k of ['x', 'y'] as const) {
+				vel[k] += (SPRING.stiffness * (target[k] - angle[k]) - SPRING.damping * vel[k]) * dt;
+				angle[k] += vel[k] * dt;
+			}
+			const settled =
+				Math.abs(target.x - angle.x) < 0.01 && Math.abs(target.y - angle.y) < 0.01 && Math.abs(vel.x) < 0.01 && Math.abs(vel.y) < 0.01;
+			if (settled) {
+				angle = { ...target };
+				vel = { x: 0, y: 0 };
+				write();
+				raf = 0;
+				return;
+			}
+			write();
+			raf = requestAnimationFrame(tick);
+		};
+		const kick = () => {
+			if (raf) return;
+			last = performance.now();
+			raf = requestAnimationFrame(tick);
+		};
+
+		const onMove = (e: PointerEvent) => {
+			if (e.pointerType !== 'mouse') return;
+			if (!center) {
+				// rotating about its middle keeps the center in place, so a tilted box measures fine
+				const r = el.getBoundingClientRect();
+				center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			}
+			// untransformed size: the tilted box would shrink and wobble the math
+			const x = (e.clientX - center.x) / el.offsetWidth; // -0.5..0.5
+			const y = (e.clientY - center.y) / el.offsetHeight;
+			target = { x: -y * TILT, y: x * TILT };
+			kick();
+		};
+		const onLeave = () => {
+			center = null;
+			target = { x: 0, y: 0 };
+			kick();
+		};
+		const onScroll = () => {
+			center = null;
+		};
+
+		el.addEventListener('pointermove', onMove);
+		el.addEventListener('pointerleave', onLeave);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			cancelAnimationFrame(raf);
+			el.removeEventListener('pointermove', onMove);
+			el.removeEventListener('pointerleave', onLeave);
+			window.removeEventListener('scroll', onScroll);
+			el.style.transform = ''; // back to the resting transform in landing.scss
+		};
+	}, [reduced]);
 
 	// The name is cut out of the title so it can carry the accent color.
 	const title = t.hero.title(site.name);
@@ -34,7 +101,7 @@ export default function Hero() {
 		<section className="lp-hero" id="top">
 			<div className="lp-hero__inner">
 				<div className="lp-hero__portrait">
-					<div className="lp-orb" onPointerMove={onOrbMove} onPointerLeave={onOrbLeave}>
+					<div className="lp-orb" ref={orbRef}>
 						<span className="lp-orb__ring" aria-hidden="true" />
 						{avatarFailed ? (
 							<span className="lp-orb__fallback" aria-hidden="true">
