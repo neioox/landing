@@ -108,8 +108,9 @@ gradient) is not used.
   the content) with a 1px white hairline and a neutral drop shadow. `niclas` logo in plain
   text color, section links About · Journey · Stack · Projects · Contact, an `EN | DE` switch
   (current language on a translucent red → purple gradient) and a round GitHub button. A red →
-  purple gradient pill slides under the section on screen; the active link is dark text
-  (`#12060a`) on it, since white would be under 3:1 on the red end. The bar gets more opaque after
+  purple gradient pill slides under the section on screen; the active link is white text
+  on it (about 3.3:1 on the red end, 3.9:1 on the purple end: below the 4.5:1 for small text,
+  chosen on purpose). The bar gets more opaque after
   scrolling. On phones (≤640px) only the links and the language switch show; the links row
   scrolls sideways (faded edges, active link kept centered) when it does not fit.
 - **Scroll progress** – desktop only (above 1024px): a 44px round chip fixed in the top right
@@ -131,8 +132,8 @@ gradient) is not used.
   `.lp-btn--solid`: red border + red text.
 - **Cards** – solid `$card` surface, hairline border, no hover effect. Project cards that open
   a repo get a red border on hover.
-- **Tech stack** – two rows of pill chips (Phosphor duotone icon in its brand color + name,
-  faint fill, no border; stand-ins where Phosphor has no logo, e.g. Java → coffee), drifting
+- **Tech stack** – two rows of pill chips (the real brand logo in its brand color + name,
+  faint fill, no border; Simple Icons, Java's cup from Font Awesome, Claude as Anthropic's mark), drifting
   slowly in opposite directions, draggable, edges faded with a mask. A flick keeps its speed and
   slows back into the drift. A row eases to a stop while the mouse is over it or it has keyboard
   focus, and a small muted pill button under the rows
@@ -201,7 +202,8 @@ gradient) is not used.
 - **Don't** add blue, cyan or warm amber accents; they were tried and dropped.
   (Brand colors on the tech stack icons are the exception.)
 - **Do** use Phosphor (`react-icons/pi`) for every icon, the Once UI ones in
-  `src/once-ui/icons.ts` included: duotone for the big icons (red on Journey and project logos,
-  brand color on tech chips), Bold/Fill for small inline and button icons.
-  No other icon set (no Simple Icons, Lucide, Font Awesome, Ionicons, Heroicons), and no emoji
-  or text symbols (✓ ✗ 🔒 → ↗) as icons.
+  `src/once-ui/icons.ts` included: duotone for the big icons (red on Journey and project logos),
+  Bold/Fill for small inline and button icons. The one exception: the tech stack chips show the
+  real brand logos (Simple Icons `react-icons/si`, Java from Font Awesome `react-icons/fa`).
+  No other icon set (no Lucide, Ionicons, Heroicons), and no emoji or text symbols
+  (✓ ✗ 🔒 → ↗) as icons.

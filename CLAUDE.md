@@ -80,7 +80,8 @@ when `src/styles/landing.scss` variables or the Once UI theme in `config.js` cha
   No other idle animations, no appear-on-scroll effects.
 - One font: Space Grotesk; UI text uses the `@include ui;` mixin. No monospace/terminal fonts
   or ASCII art.
-- Every icon comes from Phosphor (`react-icons/pi`), tech stack chips included.
+- Every icon comes from Phosphor (`react-icons/pi`), except the tech stack chips: they show the
+  real brand logos (`react-icons/si`, Java from `react-icons/fa`).
 - All motion must respect `prefers-reduced-motion`; pointer effects only on fine pointers.
 - Breakpoints for SCSS come from `src/once-ui/styles/breakpoints.scss`, injected globally via
   PostCSS (`postcss-custom-media`).

@@ -1,48 +1,47 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { FaJava } from 'react-icons/fa';
+import { PiPauseBold, PiPlayBold } from 'react-icons/pi';
 import {
-	PiAsteriskDuotone,
-	PiAtomDuotone,
-	PiCloudDuotone,
-	PiCodeSimpleDuotone,
-	PiCoffeeDuotone,
-	PiFileCSharpDuotone,
-	PiFileCppDuotone,
-	PiFileJsDuotone,
-	PiFilePyDuotone,
-	PiFileRsDuotone,
-	PiFileTsDuotone,
-	PiGithubLogoDuotone,
-	PiGraphDuotone,
-	PiLinuxLogoDuotone,
-	PiPauseBold,
-	PiPlayBold,
-	PiShippingContainerDuotone,
-} from 'react-icons/pi';
+	SiAnthropic,
+	SiCplusplus,
+	SiCsharp,
+	SiDocker,
+	SiGithub,
+	SiGo,
+	SiGraphql,
+	SiJavascript,
+	SiLinux,
+	SiMicrosoftazure,
+	SiPython,
+	SiReact,
+	SiRust,
+	SiTypescript,
+} from 'react-icons/si';
 import { useReducedMotion } from '@/hooks/useMotion';
 import { useLang } from '@/i18n/LangProvider';
 
 type Tech = { name: string; icon: JSX.Element; color: string };
 
-// Phosphor duotone icons, each in its brand color. Phosphor has no logo for most of these,
-// so they get a fitting stand-in (Java → coffee, Docker → container, React → atom, …).
+// The real brand logos (Simple Icons; Java's cup from Font Awesome, since Simple Icons has
+// none), each in its brand color. Claude uses Anthropic's mark.
 const TECH: Tech[] = [
-	{ name: 'JavaScript', icon: <PiFileJsDuotone />, color: '#f7df1e' },
-	{ name: 'TypeScript', icon: <PiFileTsDuotone />, color: '#3178c6' },
-	{ name: 'Python', icon: <PiFilePyDuotone />, color: '#4b8bbe' },
-	{ name: 'Java', icon: <PiCoffeeDuotone />, color: '#f89820' },
-	{ name: 'C#', icon: <PiFileCSharpDuotone />, color: '#a179dc' },
-	{ name: 'C++', icon: <PiFileCppDuotone />, color: '#659ad2' },
-	{ name: 'Go', icon: <PiCodeSimpleDuotone />, color: '#00add8' },
-	{ name: 'Rust', icon: <PiFileRsDuotone />, color: '#f0f0f0' },
-	{ name: 'GraphQL', icon: <PiGraphDuotone />, color: '#e10098' },
-	{ name: 'Azure', icon: <PiCloudDuotone />, color: '#3a96dd' },
-	{ name: 'Claude', icon: <PiAsteriskDuotone />, color: '#d97757' },
-	{ name: 'React', icon: <PiAtomDuotone />, color: '#61dafb' },
-	{ name: 'Docker', icon: <PiShippingContainerDuotone />, color: '#2496ed' },
-	{ name: 'Linux', icon: <PiLinuxLogoDuotone />, color: '#fcc624' },
-	{ name: 'GitHub', icon: <PiGithubLogoDuotone />, color: '#f0f0f0' },
+	{ name: 'JavaScript', icon: <SiJavascript />, color: '#f7df1e' },
+	{ name: 'TypeScript', icon: <SiTypescript />, color: '#3178c6' },
+	{ name: 'Python', icon: <SiPython />, color: '#4b8bbe' },
+	{ name: 'Java', icon: <FaJava />, color: '#f89820' },
+	{ name: 'C#', icon: <SiCsharp />, color: '#a179dc' },
+	{ name: 'C++', icon: <SiCplusplus />, color: '#659ad2' },
+	{ name: 'Go', icon: <SiGo />, color: '#00add8' },
+	{ name: 'Rust', icon: <SiRust />, color: '#f0f0f0' },
+	{ name: 'GraphQL', icon: <SiGraphql />, color: '#e10098' },
+	{ name: 'Azure', icon: <SiMicrosoftazure />, color: '#3a96dd' },
+	{ name: 'Claude', icon: <SiAnthropic />, color: '#d97757' },
+	{ name: 'React', icon: <SiReact />, color: '#61dafb' },
+	{ name: 'Docker', icon: <SiDocker />, color: '#2496ed' },
+	{ name: 'Linux', icon: <SiLinux />, color: '#fcc624' },
+	{ name: 'GitHub', icon: <SiGithub />, color: '#f0f0f0' },
 ];
 
 /** px per millisecond the rows drift by themselves */
