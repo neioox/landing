@@ -1,6 +1,6 @@
 import type { Localized } from '@/i18n/strings';
 
-// The page's sections, in order. Used by the nav and the progress pill.
+// The page's sections, in order. Used by the nav.
 export const SECTIONS: { id: string; label: Localized }[] = [
 	{ id: 'about', label: { en: 'About', de: 'Über mich' } },
 	{ id: 'journey', label: { en: 'Journey', de: 'Werdegang' } },

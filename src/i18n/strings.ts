@@ -9,7 +9,9 @@ export type Localized<T = string> = Record<Lang, T>;
 
 const en = {
 	langName: 'English',
-	nav: { language: 'Language' },
+	nav: { language: 'Language', skip: 'Skip to content' },
+	// the scroll progress ring in the top right corner: one name, aria-pressed says whether it shows
+	progress: { label: 'Scroll progress', hide: 'Hide scroll progress', show: 'Show scroll progress' },
 	hero: {
 		title: (name: string) => `Hey, I'm ${name}.`,
 		avatarAlt: (name: string) => `${name}'s GitHub profile picture`,
@@ -31,6 +33,8 @@ const en = {
 	stack: {
 		title: 'Technologies I work with',
 		lead: 'The tools I reach for when I build things. Grab a row and drag it.',
+		pause: 'Pause the moving rows',
+		play: 'Play the moving rows',
 	},
 	projects: {
 		title: "Things I've built",
@@ -53,10 +57,12 @@ const en = {
 		sent: 'Message sent',
 		thanks: "Thanks! I'll get back to you soon.",
 		another: 'Send another',
-		error: "Couldn't send it, please try again.",
+		error: "Couldn't send your message. Try again in a moment, or",
+		emailMe: 'email me directly',
+		errorRetry: "Couldn't send your message. Try again in a moment.",
 		sending: 'Sending…',
 		notSetUp: "The contact form isn't set up yet.",
-		send: 'Send message →',
+		send: 'Send message',
 		mailSubject: (name: string) => `Hello from ${name}`,
 	},
 };
@@ -65,7 +71,8 @@ export type Strings = typeof en;
 
 const de: Strings = {
 	langName: 'Deutsch',
-	nav: { language: 'Sprache' },
+	nav: { language: 'Sprache', skip: 'Zum Inhalt springen' },
+	progress: { label: 'Scroll-Fortschritt', hide: 'Scroll-Fortschritt ausblenden', show: 'Scroll-Fortschritt einblenden' },
 	hero: {
 		title: (name) => `Hey, ich bin ${name}.`,
 		avatarAlt: (name) => `GitHub-Profilbild von ${name}`,
@@ -87,6 +94,8 @@ const de: Strings = {
 	stack: {
 		title: 'Technologien, mit denen ich arbeite',
 		lead: 'Die Tools, zu denen ich greife, wenn ich etwas baue. Schnapp dir eine Reihe und zieh sie.',
+		pause: 'Laufende Reihen anhalten',
+		play: 'Laufende Reihen abspielen',
 	},
 	projects: {
 		title: 'Was ich gebaut habe',
@@ -109,10 +118,12 @@ const de: Strings = {
 		sent: 'Nachricht gesendet',
 		thanks: 'Danke! Ich melde mich bald bei dir.',
 		another: 'Noch eine senden',
-		error: 'Senden hat nicht geklappt, bitte versuch es noch einmal.',
+		error: 'Deine Nachricht konnte nicht gesendet werden. Versuch es gleich noch einmal, oder',
+		emailMe: 'schreib mir direkt eine E-Mail',
+		errorRetry: 'Deine Nachricht konnte nicht gesendet werden. Versuch es gleich noch einmal.',
 		sending: 'Wird gesendet…',
 		notSetUp: 'Das Kontaktformular ist noch nicht eingerichtet.',
-		send: 'Nachricht senden →',
+		send: 'Nachricht senden',
 		mailSubject: (name) => `Hallo von ${name}`,
 	},
 };

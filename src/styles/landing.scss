@@ -11,10 +11,27 @@ $ui-font: var(--font-display), var(--font-primary), system-ui, sans-serif;
 $accent: #ff4757;
 $accent-2: #9b5cff;
 $text: #ececef;
+$text-soft: #d6d8de; // bio and Journey body copy
+$text-faint: #c0c3ca; // project descriptions, tag pills
 $muted: #9497a0;
+$on-accent: #12060a; // text on solid red (and on the red → purple nav pill)
+$accent-mid: #d14fd8; // middle stop of the avatar ring and the name gradient
 $line: rgba(255, 255, 255, 0.1);
+// form field borders: must reach 3:1 against the card so the fields can be found
+$input-line: rgba(255, 255, 255, 0.36);
 $card: #131418;
 $ease: cubic-bezier(0.16, 1, 0.3, 1);
+// quick ease-out for press feedback (scale on :active) and the few entrances
+$ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+// ease-in-out for things that travel across the screen (the nav highlight)
+$ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+// every hover fade (colors, borders, fills)
+$hover: 250ms ease;
+
+// red tints for hover / focus states
+$accent-wash: rgba(255, 71, 87, 0.08);
+$accent-wash-soft: rgba(255, 71, 87, 0.04);
+$accent-edge: rgba(255, 71, 87, 0.5);
 
 html {
 	scroll-behavior: smooth;
@@ -35,6 +52,11 @@ html {
 
 	a {
 		color: $accent;
+	}
+
+	// no single word left alone on the last line of body copy
+	p {
+		text-wrap: pretty;
 	}
 }
 
@@ -58,7 +80,7 @@ html {
 }
 
 .lp-h2 {
-	font-size: clamp(28px, 4.2vw, 48px);
+	font-size: clamp(1.75rem, 4.2vw, 3rem);
 	font-weight: 700;
 	letter-spacing: -0.02em;
 	line-height: 1.1;
@@ -77,9 +99,30 @@ html {
 
 .lp-lead {
 	color: $muted;
-	font-size: 17px;
+	font-size: 1.0625rem;
 	margin: 0 0 32px;
 	line-height: 1.6;
+}
+
+// ───────────────────────── skip link (first tab stop, hidden until focused)
+
+.lp-skip {
+	position: fixed;
+	z-index: 60;
+	top: 14px;
+	left: 50%;
+	padding: 10px 18px;
+	border-radius: 8px;
+	background: $accent;
+	color: $on-accent !important;
+	text-decoration: none;
+	@include ui;
+	font-size: 0.875rem;
+	transform: translate(-50%, -200%);
+
+	&:focus {
+		transform: translate(-50%, 0);
+	}
 }
 
 // ───────────────────────── nav
@@ -95,7 +138,7 @@ html {
 	padding: 0 12px;
 	pointer-events: none; // only the bar itself takes clicks
 	@include ui;
-	font-size: 14px;
+	font-size: 0.875rem;
 
 	a {
 		color: $text;
@@ -117,7 +160,7 @@ html {
 		backdrop-filter: blur(16px) saturate(140%);
 		-webkit-backdrop-filter: blur(16px) saturate(140%);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 30px rgba(0, 0, 0, 0.3);
-		transition: box-shadow 0.4s, background 0.4s;
+		transition: box-shadow 200ms ease, background 200ms ease;
 	}
 
 	&.is-scrolled &__bar {
@@ -127,7 +170,7 @@ html {
 
 	&__logo {
 		font-weight: 700;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		white-space: nowrap;
 		color: $text;
 	}
@@ -141,38 +184,55 @@ html {
 		background: rgba(0, 0, 0, 0.18);
 
 		a {
-			position: relative;
-			z-index: 1;
-			padding: 7px 14px;
-			border-radius: 999px;
 			color: rgba(236, 236, 239, 0.65);
-			white-space: nowrap;
-			transition: color 0.25s;
+			transition: color $hover;
 
-			&:hover {
-				color: $text;
-			}
-
-			// dark text on the gradient highlight (white would be under 3:1 on the red end)
-			&.is-active {
-				color: #12060a;
+			@media (hover: hover) {
+				&:hover {
+					color: $text;
+				}
 			}
 		}
 	}
 
-	// highlight that slides to the active link (position set in Nav.tsx)
-	&__pill {
-		position: absolute;
-		top: 3px;
-		bottom: 3px;
-		left: 0;
+	// the links and their highlighted copy share one box model, so the copy lines up exactly
+	&__links a,
+	&__active span {
+		padding: 7px 14px;
 		border-radius: 999px;
-		background: linear-gradient(90deg, $accent, $accent-2);
+		white-space: nowrap;
+	}
+
+	// The highlight: a copy of the links in dark text on the red → purple gradient (white
+	// would be under 3:1 on the red end), laid over the real links and clipped to the active
+	// one. Nav.tsx sets the clip and the gradient's place; moving both slides the highlight.
+	&__active {
+		position: absolute;
+		z-index: 1;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		padding: inherit;
+		pointer-events: none;
+		color: $on-accent;
+		background: linear-gradient(90deg, $accent, $accent-2) no-repeat;
+		background-size: 0 100%;
 		opacity: 0;
-		transition: transform 0.5s $ease, width 0.5s $ease, opacity 0.3s;
+		transition:
+			clip-path 250ms $ease-move,
+			background-position 250ms $ease-move,
+			background-size 250ms $ease-move,
+			opacity 200ms ease;
 
 		&.is-on {
 			opacity: 1;
+		}
+
+		// reappearing after the hero: show up in place, don't slide in from the last spot
+		&.is-instant {
+			transition: opacity 200ms ease;
 		}
 	}
 
@@ -191,13 +251,19 @@ html {
 			border-radius: 999px;
 			background: none;
 			color: rgba(236, 236, 239, 0.55);
-			font-size: 12px;
+			font-size: 0.75rem;
 			letter-spacing: 0.06em;
 			cursor: pointer;
-			transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+			transition: color $hover, background $hover, box-shadow $hover, transform 160ms $ease-press;
 
-			&:hover {
-				color: $text;
+			&:active {
+				transform: scale(0.97);
+			}
+
+			@media (hover: hover) {
+				&:hover {
+					color: $text;
+				}
 			}
 
 			&:focus-visible {
@@ -207,7 +273,7 @@ html {
 
 			&.is-active {
 				color: $text;
-				background: linear-gradient(90deg, rgba(255, 71, 87, 0.35), rgba(155, 92, 255, 0.35));
+				background: linear-gradient(90deg, rgba($accent, 0.35), rgba($accent-2, 0.35));
 				box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 			}
 		}
@@ -222,13 +288,19 @@ html {
 		border-radius: 50%;
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(0, 0, 0, 0.2);
-		font-size: 16px;
-		transition: border-color 0.25s, background 0.25s, color 0.25s;
+		font-size: 1rem;
+		transition: border-color $hover, background $hover, color $hover, transform 160ms $ease-press;
 
-		&:hover {
-			color: $accent;
-			border-color: rgba(255, 71, 87, 0.5);
-			background: rgba(255, 71, 87, 0.08);
+		&:active {
+			transform: scale(0.97);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				color: $accent;
+				border-color: $accent-edge;
+				background: $accent-wash;
+			}
 		}
 	}
 
@@ -253,7 +325,7 @@ html {
 			mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
 			background: none;
 			padding: 0;
-			font-size: 12px;
+			font-size: 0.75rem;
 
 			&::-webkit-scrollbar {
 				display: none;
@@ -263,24 +335,158 @@ html {
 				padding: 7px 10px;
 			}
 		}
-		&__pill {
-			top: 0;
-			bottom: 0;
+		&__active span {
+			padding: 7px 10px;
 		}
 		&__lang {
 			padding: 2px;
 
 			button {
 				padding: 5px 7px;
-				font-size: 11px;
+				font-size: 0.75rem;
 			}
 		}
 	}
 }
 
+// ───────────────────────── scroll progress (top right corner, desktop only; ScrollProgress.tsx)
+
+// The button is a fixed 44px slot lined up with the nav bar (14px top + 50px bar → centered at
+// 39px). It holds two frosted chips in one spot: the 44px ring and the 28px dot. Only the
+// visible chip takes clicks, so the hit area is what you see.
+.lp-progress {
+	position: fixed;
+	z-index: 50;
+	top: 17px;
+	right: 20px;
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	pointer-events: none;
+
+	@media (max-width: 1024px) {
+		display: none;
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+
+	// the two chips: same frosted look as the nav bar
+	&__ring,
+	&__dot {
+		grid-area: 1 / 1;
+		position: relative;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: rgba(16, 14, 20, 0.8);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(16px) saturate(140%);
+		-webkit-backdrop-filter: blur(16px) saturate(140%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 30px rgba(0, 0, 0, 0.3);
+		cursor: pointer;
+		pointer-events: auto;
+		transition: opacity 200ms $ease-press, transform 200ms $ease-press, border-color $hover;
+	}
+
+	&__ring {
+		width: 44px;
+		height: 44px;
+
+		svg {
+			position: absolute;
+			inset: -1px; // over the border, so the ring sits centered in the chip
+			width: 44px;
+			height: 44px;
+		}
+	}
+
+	&__track,
+	&__arc {
+		fill: none;
+		stroke-width: 2.5;
+	}
+
+	&__track {
+		stroke: $line;
+	}
+
+	// pathLength is 100, so the dash offset is "percent still to go" (set in ScrollProgress.tsx)
+	&__arc {
+		stroke: $accent;
+		stroke-dasharray: 100;
+		stroke-dashoffset: 100;
+	}
+
+	&__num {
+		@include ui;
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		color: $muted;
+	}
+
+	&__dot {
+		width: 28px;
+		height: 28px;
+
+		&::after {
+			content: '';
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: $muted;
+			transition: background $hover;
+		}
+	}
+
+	// the chip not in use fades out a little smaller and stops taking clicks
+	&.is-on &__dot,
+	&.is-off &__ring {
+		opacity: 0;
+		transform: scale(0.9);
+		pointer-events: none;
+	}
+
+	&.is-on:active &__ring,
+	&.is-off:active &__dot {
+		transform: scale(0.97);
+	}
+
+	&.is-on:focus-visible &__ring,
+	&.is-off:focus-visible &__dot {
+		outline: 2px solid $accent;
+		outline-offset: 2px;
+	}
+
+	@media (hover: hover) {
+		&__ring:hover,
+		&__dot:hover {
+			border-color: $accent-edge;
+		}
+
+		&__dot:hover::after {
+			background: $accent;
+		}
+	}
+}
+
+// reduced motion: the chips only crossfade (the arc still follows the scroll: it's information)
 @media (prefers-reduced-motion: reduce) {
-	.lp-nav__pill {
-		transition: none;
+	.lp-progress__ring,
+	.lp-progress__dot {
+		transform: none !important;
+	}
+}
+
+// reduced motion: the highlight jumps to its link and only fades
+@media (prefers-reduced-motion: reduce) {
+	.lp-nav__active {
+		transition: opacity 200ms ease;
 	}
 }
 
@@ -320,7 +526,7 @@ html {
 	}
 
 	&__title {
-		font-size: clamp(28px, 4vw, 52px);
+		font-size: clamp(1.75rem, 4vw, 3.25rem);
 		font-weight: 700;
 		margin: 18px 0 8px;
 		letter-spacing: -0.02em;
@@ -330,7 +536,7 @@ html {
 	// (no glow). The gradient starts and ends on red and repeats, so shifting it by its own
 	// width (200% at this size) loops without a jump.
 	&__name {
-		background: linear-gradient(90deg, $accent, #d14fd8, $accent-2, #d14fd8, $accent);
+		background: linear-gradient(90deg, $accent, $accent-mid, $accent-2, $accent-mid, $accent);
 		background-size: 200% 100%;
 		-webkit-background-clip: text;
 		background-clip: text;
@@ -340,7 +546,7 @@ html {
 
 	&__role {
 		@include ui;
-		font-size: clamp(15px, 1.6vw, 20px);
+		font-size: clamp(0.9375rem, 1.6vw, 1.25rem);
 		color: $accent;
 		margin: 0 0 32px;
 	}
@@ -368,9 +574,8 @@ html {
 	place-items: center;
 	border-radius: 50%;
 	background: $card;
-	// hover tilt: --rx/--ry are set from the cursor position in Hero.tsx
-	transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-	transition: transform 0.3s $ease;
+	// resting state of the hover tilt; Hero.tsx springs the tilted transform inline toward the cursor
+	transform: perspective(700px) rotateX(0deg) rotateY(0deg);
 
 	// gradient ring: a conic gradient masked down to a 3px band
 	&__ring {
@@ -378,7 +583,7 @@ html {
 		inset: -6px;
 		border-radius: 50%;
 		padding: 3px;
-		background: conic-gradient(from 0deg, $accent, #d14fd8, $accent-2, rgba(155, 92, 255, 0.15) 70%, $accent);
+		background: conic-gradient(from 0deg, $accent, $accent-mid, $accent-2, rgba(155, 92, 255, 0.15) 70%, $accent);
 		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
 		-webkit-mask-composite: xor;
 		mask-composite: exclude;
@@ -407,8 +612,14 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.lp-orb {
-		transition: none;
+	// no press scale; the color changes still show the press
+	.lp-btn,
+	.lp-nav__lang button,
+	.lp-nav__icon,
+	.lp-stack__toggle,
+	.lp-proj,
+	.lp-proj__links a {
+		transform: none !important;
 	}
 	.lp-hero__name {
 		animation: none;
@@ -424,7 +635,7 @@ html {
 	gap: 10px;
 	padding: 12px 20px;
 	@include ui;
-	font-size: 14px;
+	font-size: 0.875rem;
 	color: $text !important;
 	text-decoration: none !important;
 	border: 1px solid rgba(255, 255, 255, 0.22);
@@ -432,7 +643,11 @@ html {
 	background: rgba(255, 255, 255, 0.03);
 	overflow: hidden;
 	isolation: isolate;
-	transition: border-color 0.25s, color 0.25s;
+	transition: border-color $hover, color $hover, transform 160ms $ease-press;
+
+	&:active:not(:disabled) {
+		transform: scale(0.97);
+	}
 
 	// red fill that fades in on hover
 	&::before {
@@ -441,16 +656,18 @@ html {
 		inset: 0;
 		background: $accent;
 		opacity: 0;
-		transition: opacity 0.25s ease;
+		transition: opacity $hover;
 		z-index: -1;
 	}
 
-	&:hover {
-		color: #12060a !important;
-		border-color: $accent;
+	@media (hover: hover) {
+		&:hover {
+			color: $on-accent !important;
+			border-color: $accent;
 
-		&::before {
-			opacity: 1;
+			&::before {
+				opacity: 1;
+			}
 		}
 	}
 
@@ -460,7 +677,7 @@ html {
 	}
 
 	&--icon svg {
-		font-size: 18px;
+		font-size: 1.125rem;
 	}
 }
 
@@ -502,12 +719,13 @@ html {
 
 	&__bio p {
 		margin: 0 0 14px;
-		font-size: 17px;
+		max-width: 37em;
+		font-size: 1.0625rem;
 		line-height: 1.7;
-		color: #d6d8de;
+		color: $text-soft;
 
 		&:first-child {
-			font-size: 19px;
+			font-size: 1.1875rem;
 			color: $text;
 		}
 
@@ -532,7 +750,7 @@ html {
 		}
 
 		dt {
-			font-size: 12px;
+			font-size: 0.75rem;
 			text-transform: uppercase;
 			letter-spacing: 0.12em;
 			color: $muted;
@@ -541,7 +759,7 @@ html {
 
 		dd {
 			margin: 0;
-			font-size: 16px;
+			font-size: 1rem;
 		}
 	}
 }
@@ -605,7 +823,7 @@ html {
 	&__when {
 		@include ui;
 		margin: 0 0 6px;
-		font-size: 13px;
+		font-size: 0.8125rem;
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
 		color: $accent;
@@ -613,21 +831,22 @@ html {
 
 	&__title {
 		margin: 0;
-		font-size: clamp(18px, 2.2vw, 22px);
+		font-size: clamp(1.125rem, 2.2vw, 1.375rem);
 		font-weight: 700;
 		line-height: 1.3;
 	}
 
 	&__place {
 		margin: 4px 0 12px;
-		font-size: 14px;
+		font-size: 0.875rem;
 	}
 
 	&__text {
 		margin: 0 0 14px;
-		font-size: 16px;
+		font-size: 1rem;
+		max-width: 37em; // ~75 characters a line (ch runs wide in Space Grotesk)
 		line-height: 1.65;
-		color: #d6d8de;
+		color: $text-soft;
 	}
 
 	&__tags {
@@ -643,8 +862,8 @@ html {
 			padding: 4px 12px;
 			border-radius: 999px;
 			background: rgba(255, 255, 255, 0.06);
-			font-size: 12px;
-			color: #c0c3ca;
+			font-size: 0.75rem;
+			color: $text-faint;
 		}
 	}
 }
@@ -654,6 +873,43 @@ html {
 .lp-stack {
 	max-width: 1000px;
 	margin: 0 auto;
+
+	&__controls {
+		display: flex;
+		justify-content: center;
+		margin-top: 18px;
+	}
+
+	// pauses the drifting rows (WCAG 2.2.2); hidden when the OS already asks for less motion
+	&__toggle {
+		@include ui;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 7px 14px;
+		border: 1px solid $line;
+		border-radius: 999px;
+		background: none;
+		color: $muted;
+		font-size: 0.75rem;
+		cursor: pointer;
+		transition: color $hover, border-color $hover, transform 160ms $ease-press;
+
+		&:active {
+			transform: scale(0.97);
+		}
+
+		svg {
+			font-size: 0.875rem;
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				color: $text;
+				border-color: $accent-edge;
+			}
+		}
+	}
 }
 
 // tech stack: two endlessly drifting, draggable rows of chips (ProgrammingLangs.tsx)
@@ -693,7 +949,7 @@ html {
 	padding: 8px 18px 8px 12px;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.06);
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 600;
 	white-space: nowrap;
 	color: $text;
@@ -703,7 +959,7 @@ html {
 		display: grid;
 		place-items: center;
 		color: var(--c);
-		font-size: 20px;
+		font-size: 1.25rem;
 	}
 }
 
@@ -736,7 +992,7 @@ html {
 .lp-proj-more {
 	@include ui;
 	margin: 0 0 18px;
-	font-size: 18px;
+	font-size: 1.125rem;
 	color: $text;
 }
 
@@ -788,11 +1044,18 @@ html {
 		}
 	}
 
-	// the whole card opens the repo (stretched link), so show it on hover
-	transition: border-color 0.25s;
+	// the whole card opens the repo (stretched link), so show it on hover and press it like a
+	// button (only 0.99: the cards are big)
+	transition: border-color $hover, transform 160ms $ease-press;
 
-	&:has(&__link):hover {
-		border-color: rgba(255, 71, 87, 0.55);
+	&:has(&__link:active) {
+		transform: scale(0.99);
+	}
+
+	@media (hover: hover) {
+		&:has(&__link):hover {
+			border-color: $accent-edge;
+		}
 	}
 
 	&__titles {
@@ -801,12 +1064,12 @@ html {
 
 	&__name {
 		margin: 0;
-		font-size: 18px;
+		font-size: 1.125rem;
 		@include ui;
 		word-break: break-word;
 
 		.lp-proj--featured & {
-			font-size: 22px;
+			font-size: 1.375rem;
 		}
 	}
 
@@ -838,7 +1101,7 @@ html {
 		gap: 4px 12px;
 		margin: 4px 0 0;
 		@include ui;
-		font-size: 12px;
+		font-size: 0.75rem;
 		color: $muted;
 
 		span {
@@ -850,13 +1113,13 @@ html {
 
 	&__desc {
 		margin: 0;
-		color: #c0c3ca;
+		color: $text-faint;
 		line-height: 1.55;
 		flex: 1;
-		font-size: 14px;
+		font-size: 0.875rem;
 
 		.lp-proj--featured & {
-			font-size: 15px;
+			font-size: 0.9375rem;
 		}
 	}
 
@@ -873,8 +1136,8 @@ html {
 			padding: 3px 10px;
 			border-radius: 999px;
 			background: rgba(255, 255, 255, 0.06);
-			font-size: 11px;
-			color: #c0c3ca;
+			font-size: 0.75rem;
+			color: $text-faint;
 		}
 	}
 
@@ -896,10 +1159,14 @@ html {
 			padding: 6px 12px;
 			border-radius: 999px;
 			border: 1px solid $line;
-			font-size: 12px;
+			font-size: 0.75rem;
 			color: $text !important;
 			text-decoration: none;
-			transition: border-color 0.3s, background 0.3s;
+			transition: border-color $hover, background $hover, transform 160ms $ease-press;
+		}
+
+		a:active {
+			transform: scale(0.97);
 		}
 
 		// not a link: muted, no hover
@@ -908,11 +1175,15 @@ html {
 			border-style: dashed;
 		}
 
-		a {
-			&:hover,
-			&:focus-visible {
-				border-color: rgba(255, 71, 87, 0.55);
-				background: rgba(255, 71, 87, 0.08);
+		a:focus-visible {
+			border-color: $accent-edge;
+			background: $accent-wash;
+		}
+
+		@media (hover: hover) {
+			a:hover {
+				border-color: $accent-edge;
+				background: $accent-wash;
 			}
 		}
 	}
@@ -978,7 +1249,7 @@ html {
 
 	&__note {
 		margin: 0;
-		font-size: 12px;
+		font-size: 0.75rem;
 	}
 
 	.lp-btn:disabled {
@@ -991,6 +1262,13 @@ html {
 		align-items: center;
 		text-align: center;
 		gap: 10px;
+		// the one entrance on the page: the success card settles in where the form was
+		transition: opacity 300ms $ease-press, transform 300ms $ease-press;
+
+		@starting-style {
+			opacity: 0;
+			transform: translateY(8px);
+		}
 
 		p {
 			margin: 0;
@@ -1001,12 +1279,34 @@ html {
 		}
 	}
 
+	// submit label: "Send" and "Sending…" sit in one grid cell, so the button keeps its width,
+	// and crossfade through a slight blur so the swap reads as one change
+	&__swap {
+		display: inline-grid;
+
+		> span {
+			grid-area: 1 / 1;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			transition: opacity 200ms ease, filter 200ms ease;
+		}
+
+		> .is-hidden {
+			opacity: 0;
+			filter: blur(2px);
+		}
+	}
+
 	&__sent {
 		@include ui;
+		outline: none; // focused by script after sending, not a control
+
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 18px;
+		font-size: 1.125rem;
 	}
 }
 
@@ -1017,9 +1317,8 @@ html {
 
 	&__label {
 		@include ui;
-		font-size: 12px;
+		font-size: 0.75rem;
 		color: $muted;
-		transition: color 0.3s;
 	}
 
 	input,
@@ -1027,27 +1326,31 @@ html {
 		width: 100%;
 		padding: 12px 14px;
 		font: inherit;
-		font-size: 15px;
+		font-size: 1rem; // under 16px iOS Safari zooms the page on focus
 		color: $text;
 		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid $line;
+		border: 1px solid $input-line;
 		border-radius: 8px;
 		outline: none;
 		resize: vertical;
-		transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+		// focus mostly comes from Tab: its styles switch on instantly, only the hover border fades
+		transition: border-color 150ms ease;
 
 		&::placeholder {
-			color: rgba(148, 151, 160, 0.6);
+			color: $muted;
 		}
 
-		&:hover {
-			border-color: rgba(255, 255, 255, 0.2);
+		@media (hover: hover) {
+			&:hover {
+				border-color: rgba(255, 255, 255, 0.42);
+			}
 		}
 
 		&:focus {
+			transition: none;
 			border-color: $accent;
-			background: rgba(255, 71, 87, 0.04);
-			box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.15);
+			background: $accent-wash-soft;
+			box-shadow: 0 0 0 3px rgba($accent, 0.15);
 		}
 	}
 
@@ -1063,11 +1366,18 @@ html {
 	gap: 8px;
 	padding: 20px 16px 48px;
 	@include ui;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	color: $muted;
 	text-align: center;
 
 	p {
 		margin: 0;
+	}
+}
+
+// reduced motion: the success card only fades in
+@media (prefers-reduced-motion: reduce) {
+	.lp-form--done {
+		transition: opacity 300ms ease;
 	}
 }
