@@ -105,7 +105,8 @@ gradient) is not used.
 - **Hero** – the GitHub profile picture (`github.com/<githubUser>.png`, loaded live) in a
   circle with the still red → magenta → purple ring; if the image fails, the first letter of
   the name shows in red. Then the title (the name in the red → magenta → purple gradient that slowly flows sideways, no glow), the role from `site.role` in
-  red, and two buttons. Everything shows right away.
+  red, and two buttons. On load the title, then the role, roll up into view from below once
+  (`.roller` / `.roller__text`, 0.9s, role 0.25s later); everything else shows right away.
 - **Section heading** – bold heading with a short red → purple gradient underline (static, no glow)
   (`clamp(120px, 18vw, 200px)` wide, 3px).
 - **Buttons** – `.lp-btn`: hairline border, red fill fades in on hover (no movement, no glow).
@@ -139,10 +140,10 @@ gradient) is not used.
   avatar tilts slightly toward the cursor on hover.
 - 2 idle animations, both slow: the gradient in the name flows sideways (6s loop, linear), and
   the tech stack's 2 rows drift and can be dragged.
-- No load-in animations, no appear-on-scroll effects, and no other idle animation
+- One load-in animation, the hero title and role roll (plays once); no appear-on-scroll effects, and no other idle animation
   (no floating, spinning, pulsing, blinking or auto-switching).
-- **Accessibility**: everything respects `prefers-reduced-motion` (name gradient and stack rows
-  still, nav slide and avatar tilt off), and pointer effects only run on devices with a fine pointer (not touch).
+- **Accessibility**: everything respects `prefers-reduced-motion` (name gradient and stack rows still, title shown without rolling,
+  nav slide and avatar tilt off), and pointer effects only run on devices with a fine pointer (not touch).
 
 ## Do / don't
 

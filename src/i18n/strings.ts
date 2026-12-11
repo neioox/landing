@@ -12,6 +12,8 @@ const en = {
 	nav: { language: 'Language' },
 	hero: {
 		title: (name: string) => `Hey, I'm ${name}.`,
+		greeting: 'Hey,',
+		intro: (name: string) => `I'm ${name}.`,
 		avatarAlt: (name: string) => `${name}'s GitHub profile picture`,
 		work: 'See my work',
 		hi: 'Say hi',
@@ -68,6 +70,8 @@ const de: Strings = {
 	nav: { language: 'Sprache' },
 	hero: {
 		title: (name) => `Hey, ich bin ${name}.`,
+		greeting: 'Hey,',
+		intro: (name) => `ich bin ${name}.`,
 		avatarAlt: (name) => `GitHub-Profilbild von ${name}`,
 		work: 'Meine Projekte',
 		hi: 'Sag Hallo',

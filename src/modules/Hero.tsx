@@ -26,7 +26,7 @@ export default function Hero() {
 		el.style.setProperty('--ry', '0deg');
 	};
 
-	// The name is cut out of the title so it can carry the accent color.
+	// The name is cut out of the title so it can carry the accent gradient.
 	const title = t.hero.title(site.name);
 	const at = title.indexOf(site.name);
 
@@ -54,18 +54,23 @@ export default function Hero() {
 					</div>
 				</div>
 				<div className="lp-hero__copy">
-					<h1 className="lp-hero__title">
-						{at < 0 ? (
-							title
-						) : (
-							<>
-								{title.slice(0, at)}
-								<span className="lp-hero__name">{site.name}</span>
-								{title.slice(at + site.name.length)}
-							</>
-						)}
+					{/* Title, then role, roll in from below once on load (CSS: .roller / .roller__text). */}
+					<h1 className="lp-hero__title roller">
+						<span className="roller__text">
+							{at < 0 ? (
+								title
+							) : (
+								<>
+									{title.slice(0, at)}
+									<span className="lp-hero__name">{site.name}</span>
+									{title.slice(at + site.name.length)}
+								</>
+							)}
+						</span>
 					</h1>
-					<p className="lp-hero__role">{site.role[lang]}</p>
+					<p className="lp-hero__role roller roller--late">
+						<span className="roller__text">{site.role[lang]}</span>
+					</p>
 					<div className="lp-hero__cta">
 						<a className="lp-btn lp-btn--solid" href="#projects">
 							{t.hero.work}

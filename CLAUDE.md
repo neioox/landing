@@ -75,7 +75,8 @@ when `src/styles/landing.scss` variables or the Once UI theme in `config.js` cha
   stack icons excepted).
 - Motion where something changes (nav highlight, hovers), plus 2 slow idle animations: the
   gradient flowing through the name in the hero and the drifting, draggable tech stack rows.
-  No other idle animations, no appear-on-scroll effects.
+  One load-in animation: the hero title and role roll up into view once (`.roller` /
+  `.roller__text`). No other idle animations, no appear-on-scroll effects.
 - One font: Space Grotesk; UI text uses the `@include ui;` mixin. No monospace/terminal fonts
   or ASCII art.
 - Every icon comes from Phosphor (`react-icons/pi`), tech stack chips included.
