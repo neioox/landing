@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { PiGithubLogoBold, PiLockSimpleFill, PiStarFill } from 'react-icons/pi';
+import { PiArrowUpRightBold, PiGithubLogoBold, PiLockSimpleFill, PiStarFill } from 'react-icons/pi';
 import { projects, type Project } from '@/data/projects';
 import { site } from '@/data/site';
 import { useLang } from '@/i18n/LangProvider';
@@ -108,7 +108,7 @@ function ProjectCard({ project, stats, featured }: { project: Project; stats?: R
 					)}
 					{project.links?.map((l) => (
 						<a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-							{l.label[lang]} ↗
+							{l.label[lang]} <PiArrowUpRightBold aria-hidden />
 						</a>
 					))}
 				</div>
@@ -127,8 +127,8 @@ export default function Projects() {
 
 	return (
 		<div className="lp-projects">
-			<h2 className="lp-h2">{t.projects.title}</h2>
-			<p className="lp-lead">{t.projects.lead}</p>
+			<h2 className="lp-h2 lp-center">{t.projects.title}</h2>
+			<p className="lp-lead lp-center">{t.projects.lead}</p>
 
 			<div className="lp-proj-grid lp-proj-grid--featured">
 				{featured.map((p) => (

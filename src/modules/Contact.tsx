@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { PiCheckBold, PiDiscordLogoBold, PiEnvelopeSimpleBold, PiLinkedinLogoBold } from 'react-icons/pi';
+import React, { useEffect, useRef, useState } from 'react';
+import { PiArrowRightBold, PiCheckBold, PiDiscordLogoBold, PiEnvelopeSimpleBold, PiLinkedinLogoBold } from 'react-icons/pi';
 import { site } from '@/data/site';
 import { useLang } from '@/i18n/LangProvider';
 
@@ -17,6 +17,19 @@ function ContactForm() {
 	const endpoint = site.contactEndpoint;
 	const email = site.links.email;
 	const canSend = Boolean(endpoint || email);
+	const sentRef = useRef<HTMLParagraphElement>(null);
+	const nameRef = useRef<HTMLInputElement>(null);
+	const restarted = useRef(false);
+
+	// The form is swapped for the confirmation (and back), so move focus along with it:
+	// otherwise it falls back to the page and screen readers hear nothing.
+	useEffect(() => {
+		if (status === 'sent') sentRef.current?.focus();
+		else if (status === 'idle' && restarted.current) {
+			restarted.current = false;
+			nameRef.current?.focus();
+		}
+	}, [status]);
 
 	const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -49,11 +62,14 @@ function ContactForm() {
 	if (status === 'sent') {
 		return (
 			<div className="lp-form lp-form--done" role="status">
-				<p className="lp-form__sent">
+				<p className="lp-form__sent" ref={sentRef} tabIndex={-1}>
 					<PiCheckBold className="lp-accent" aria-hidden /> {t.contact.sent}
 				</p>
 				<p className="lp-dim">{t.contact.thanks}</p>
-				<button type="button" className="lp-btn" onClick={() => setStatus('idle')}>
+				<button type="button" className="lp-btn" onClick={() => {
+						restarted.current = true;
+						setStatus('idle');
+					}}>
 					{t.contact.another}
 				</button>
 			</div>
@@ -65,7 +81,7 @@ function ContactForm() {
 			<div className="lp-form__row">
 				<label className="lp-field">
 					<span className="lp-field__label">{t.contact.name}</span>
-					<input name="name" type="text" required autoComplete="name" placeholder={t.contact.namePlaceholder} maxLength={100} />
+					<input ref={nameRef} name="name" type="text" required autoComplete="name" placeholder={t.contact.namePlaceholder} maxLength={100} />
 				</label>
 				<label className="lp-field">
 					<span className="lp-field__label">{t.contact.email}</span>
@@ -81,12 +97,30 @@ function ContactForm() {
 
 			<div className="lp-form__foot">
 				<p className="lp-form__note" aria-live="polite">
-					{status === 'error' && <span className="lp-accent">{t.contact.error}</span>}
+					{status === 'error' && (
+						<span className="lp-accent">
+							{email ? (
+								<>
+									{t.contact.error} <a href={`mailto:${email}`}>{t.contact.emailMe}</a>.
+								</>
+							) : (
+								t.contact.errorRetry
+							)}
+						</span>
+					)}
 					{status === 'sending' && <span className="lp-dim">{t.contact.sending}</span>}
 					{status === 'idle' && !canSend && <span className="lp-dim">{t.contact.notSetUp}</span>}
 				</p>
 				<button type="submit" className="lp-btn lp-btn--solid" disabled={!canSend || status === 'sending'}>
-					{status === 'sending' ? t.contact.sending : t.contact.send}
+					{/* both labels stay rendered so the button keeps its width; they crossfade */}
+					<span className="lp-form__swap">
+						<span className={status === 'sending' ? 'is-hidden' : ''} aria-hidden={status === 'sending'}>
+							{t.contact.send} <PiArrowRightBold aria-hidden />
+						</span>
+						<span className={status === 'sending' ? '' : 'is-hidden'} aria-hidden={status !== 'sending'}>
+							{t.contact.sending}
+						</span>
+					</span>
 				</button>
 			</div>
 		</form>

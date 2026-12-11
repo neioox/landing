@@ -10,18 +10,14 @@ import { baseURL, style, meta, og, schema, social } from "@/once-ui/resources/co
 import { Flex } from '@/once-ui/components';
 
 import { Inter } from 'next/font/google';
-import { Roboto_Mono } from 'next/font/google';
 
+// Inter is only the fallback behind Space Grotesk (loaded in page.tsx), so it isn't preloaded.
+// No monospace font: the design has none (see DESIGN.md).
 const primary = Inter({
 	variable: '--font-primary',
 	subsets: ['latin'],
 	display: 'swap',
-});
-
-const code = Roboto_Mono({
-	variable: '--font-code',
-	subsets: ['latin'],
-	display: 'swap',
+	preload: false,
 });
 
 type FontConfig = {
@@ -85,7 +81,7 @@ export default function RootLayout({
 			data-surface={style.surface} data-transition={style.transition}
 			data-scaling={style.scaling}
 			className={classNames(
-				primary.variable, code.variable,
+				primary.variable,
 				secondary ? secondary.variable : '',
 				tertiary ? tertiary.variable : ''
 			)}>

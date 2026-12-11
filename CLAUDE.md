@@ -32,14 +32,16 @@ There is no test suite. Verify changes with `npm run build` (also type-checks) a
 - `src/app/layout.tsx` – Once UI shell: global Once UI styles + `src/styles/landing.scss`,
   `<html>` data attributes from `style` in `src/once-ui/resources/config.js` and metadata/OG/JSON-LD
   from the same config. No `Background` (the dot grid and glow were removed on purpose).
-- `src/app/page.tsx` – the whole page: `Nav`, then one `<section id=...>` per module in
-  `src/modules/`, then `Footer`. Loads Space Grotesk as `--font-display`.
+- `src/app/page.tsx` – the whole page: `SkipLink`, `Nav`, then `<main id="main">` holding the
+  hero and one `<section id=...>` per module in `src/modules/`, then `Footer`. Loads Space Grotesk as `--font-display`.
 - **Content lives in data files, not components.**
   - `src/data/site.ts` – all personal content (name, role, birthday, about text, journey steps,
     links, contact form endpoint). Empty link strings hide their buttons.
   - `src/data/sections.ts` – section ids/labels for the nav. Adding or
     renaming a section means updating this **and** the matching `<section id>` in `page.tsx`.
-  - Tech stack chips are a `TECH` array inside `src/modules/ProgrammingLangs.tsx`.
+  - Tech stack chips are two arrays inside `src/modules/ProgrammingLangs.tsx`: `LANGS_AND_DATA`
+    (row 1: languages, databases) and `TOOLS` (row 2: frameworks, platforms, tools). Logos that
+    react-icons lacks live as inline SVGs in `src/components/BrandIcons.tsx`.
 - **Two languages, English and German.** Every visible text exists in both:
   personal content in `site.ts` as `{ en, de }` pairs (`Localized` type), UI labels in
   `src/i18n/strings.ts` (`STRINGS.en` / `STRINGS.de`; `de` is typed against `en`, so a missing
@@ -58,6 +60,8 @@ There is no test suite. Verify changes with `npm run build` (also type-checks) a
 - Motion helpers: `src/hooks/useMotion.ts` (`useReducedMotion`, `useActiveSection`). There are
   no scroll reveals, typewriter, text scramble or cursor spotlights any more: content renders
   right away. The drifting tech rows live in `ProgrammingLangs.tsx` (`MarqueeRow`).
+  The scroll progress ring (top right, desktop only, can be switched off) is
+  `src/components/ScrollProgress.tsx`.
 - `src/once-ui/` is the vendored Once UI design system (components, tokens, styles). The landing
   page itself mostly uses plain markup with `lp-`-prefixed classes from
   `src/styles/landing.scss`; Once UI is used for the layout shell and theme.
@@ -73,13 +77,15 @@ when `src/styles/landing.scss` variables or the Once UI theme in `config.js` cha
   (section pill, current language) and the heading underlines. No glows, neon, other gradient text, glass (blurred
   translucent) cards or background grids; no blue/cyan/amber accents (brand colors on tech
   stack icons excepted).
-- Motion where something changes (nav highlight, hovers), plus 2 slow idle animations: the
+- Motion where something changes (nav highlight, hovers, scroll progress), plus 2 slow idle animations: the
   gradient flowing through the name in the hero and the drifting, draggable tech stack rows.
   One load-in animation: the hero title and role roll up into view once (`.roller` /
   `.roller__text`). No other idle animations, no appear-on-scroll effects.
 - One font: Space Grotesk; UI text uses the `@include ui;` mixin. No monospace/terminal fonts
   or ASCII art.
-- Every icon comes from Phosphor (`react-icons/pi`), tech stack chips included.
+- Every icon comes from Phosphor (`react-icons/pi`), except the tech stack chips: they show the
+  real brand logos (`react-icons/si`, Java from `react-icons/fa`, Cosmos DB and Ollama from
+  `BrandIcons.tsx`).
 - All motion must respect `prefers-reduced-motion`; pointer effects only on fine pointers.
 - Breakpoints for SCSS come from `src/once-ui/styles/breakpoints.scss`, injected globally via
   PostCSS (`postcss-custom-media`).

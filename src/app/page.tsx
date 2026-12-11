@@ -1,6 +1,8 @@
 import React from 'react';
 import { Space_Grotesk } from 'next/font/google';
 import Nav from '@/components/Nav';
+import SkipLink from '@/components/SkipLink';
+import ScrollProgress from '@/components/ScrollProgress';
 import Footer from '@/components/Footer';
 import { LangProvider } from '@/i18n/LangProvider';
 import Hero from '@/modules/Hero';
@@ -16,29 +18,33 @@ export default function Home() {
 	return (
 		<LangProvider>
 			<div className={`lp ${spaceGrotesk.variable}`}>
+				<SkipLink />
 				<Nav />
+				<ScrollProgress />
 
-				<Hero />
+				<main id="main">
+					<Hero />
 
-				<section id="about" className="lp-section">
-					<AboutMe />
-				</section>
+					<section id="about" className="lp-section">
+						<AboutMe />
+					</section>
 
-				<section id="journey" className="lp-section">
-					<Journey />
-				</section>
+					<section id="journey" className="lp-section">
+						<Journey />
+					</section>
 
-				<section id="stack" className="lp-section">
-					<ProgrammingLangs />
-				</section>
+					<section id="stack" className="lp-section">
+						<ProgrammingLangs />
+					</section>
 
-				<section id="projects" className="lp-section">
-					<Projects />
-				</section>
+					<section id="projects" className="lp-section">
+						<Projects />
+					</section>
 
-				<section id="contact" className="lp-section lp-section--last">
-					<Contact />
-				</section>
+					<section id="contact" className="lp-section lp-section--last">
+						<Contact />
+					</section>
+				</main>
 
 				<Footer />
 			</div>
