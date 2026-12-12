@@ -1,48 +1,43 @@
+import type { ComponentType } from 'react';
 import type { StaticImageData } from 'next/image';
 import type { IconType } from 'react-icons';
-import {
-	PiBrainDuotone,
-	PiBroadcastDuotone,
-	PiDiceFiveDuotone,
-	PiFileMagnifyingGlassDuotone,
-	PiFootprintsDuotone,
-	PiHighlighterDuotone,
-	PiSwordDuotone,
-} from 'react-icons/pi';
+import { PiBroadcastDuotone, PiFileMagnifyingGlassDuotone } from 'react-icons/pi';
 import type { Localized } from '@/i18n/strings';
-import clipcraze from '@/assets/projects/clipcraze.webp';
-import stocky from '@/assets/projects/stocky.webp';
+import { LesgoMock } from '@/components/ProjectMocks';
+import paiperShot from '@/assets/projects/paiper.webp';
+import stockInsightsLogo from '@/assets/projects/stockinsightsx-logo.webp';
+import stockInsightsShot from '@/assets/projects/stockinsightsx.webp';
 
-// The projects on the page, in the order they are shown.
+// The main projects: the cards of the bento grid, in the order they are shown.
 // - `repo` is the repository name under site.githubUser; stars, language and "updated …" are
 //   fetched live from the GitHub API for it in the browser.
+// - `size` is the card's place in the grid: 'wide' (the full row) or 'normal' (half of it).
+//   Keep the normal ones in pairs, or a gap stays open.
 // - `logo` is either an image imported from src/assets/projects/ (imported, not put in public/,
-//   so Next adds the GitHub Pages basePath to its URL), or a Phosphor duotone icon (react-icons/pi)
-//   filled with the red → purple gradient.
-// - `featured` projects get the big cards at the top; the rest go in the compact grid below.
-// - `links` are extra buttons next to "Source"; leave the list out if there are none.
+//   so Next adds the GitHub Pages basePath to its URL), or a Phosphor duotone icon (react-icons/pi).
+// - `visual` is the picture on top: a drawn mockup from ProjectMocks.tsx, or a real screenshot,
+//   imported from src/assets/projects/ like a logo.
 // - `private` repos can't be opened by visitors and the public API has no stats for them, so
 //   their card shows a "Private repo" pill instead of a source link and isn't clickable.
-
-export type ProjectLink = { label: Localized; href: string };
 
 export type Project = {
 	repo: string;
 	name: string;
+	size: 'wide' | 'normal';
 	logo: StaticImageData | IconType;
+	visual: StaticImageData | ComponentType;
 	description: Localized;
 	tags: string[];
-	featured?: boolean;
 	private?: boolean;
-	links?: ProjectLink[];
 };
 
 export const projects: Project[] = [
 	{
 		repo: 'Paiper',
 		name: 'Paiper',
+		size: 'wide',
 		logo: PiFileMagnifyingGlassDuotone,
-		featured: true,
+		visual: paiperShot,
 		private: true,
 		description: {
 			en: 'A document manager with built-in AI: upload your paperwork, find it again by meaning with vector search, get streamed summaries from a local or cloud LLM and turn important dates into calendar events.',
@@ -51,20 +46,11 @@ export const projects: Project[] = [
 		tags: ['C#', 'ASP.NET Core', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'Ollama', 'SignalR'],
 	},
 	{
-		repo: 'ClipCraze',
-		name: 'ClipCraze',
-		logo: clipcraze,
-		featured: true,
-		description: {
-			en: 'Turns Twitch clips into ready-to-post TikTok shorts: cropped to vertical with face detection, subtitled by Whisper AI, and uploaded on a schedule.',
-			de: 'Macht aus Twitch-Clips fertige TikTok-Shorts: per Gesichtserkennung ins Hochformat gebracht, mit Whisper-KI untertitelt und nach Zeitplan hochgeladen.',
-		},
-		tags: ['Java', 'Vue', 'Python', 'Whisper', 'FFmpeg', 'MongoDB', 'Docker'],
-	},	{
 		repo: 'go-portscanner',
 		name: 'lesgo',
+		size: 'normal',
 		logo: PiBroadcastDuotone,
-		featured: true,
+		visual: LesgoMock,
 		private: true,
 		description: {
 			en: 'A concurrent TCP port scanner in Go: names the service behind each open port, grabs its banner and looks up known CVEs for that product and version in the NVD.',
@@ -73,63 +59,71 @@ export const projects: Project[] = [
 		tags: ['Go', 'Networking', 'Security', 'CLI'],
 	},
 	{
-		repo: 'cooldown-enhanced-mod',
-		name: 'Cooldown Enhanced',
-		logo: PiSwordDuotone,
-		description: {
-			en: 'A Fabric mod that shows your attack cooldown as a progress bar or a number, with an optional sound when you can hit again. Published on Modrinth.',
-			de: 'Eine Fabric-Mod, die deinen Angriffs-Cooldown als Balken oder Zahl anzeigt, optional mit Sound, sobald du wieder zuschlagen kannst. Veröffentlicht auf Modrinth.',
-		},
-		tags: ['Java', 'Fabric', 'Minecraft'],
-		links: [{ label: { en: 'Modrinth', de: 'Modrinth' }, href: 'https://modrinth.com/mod/cooldown-enhanced' }],
-	},	{
 		repo: 'stocky-finance',
-		name: 'Stocky Finance',
-		logo: stocky,
-		featured: true,
+		name: 'StockInsightsX',
+		size: 'normal',
+		logo: stockInsightsLogo,
+		visual: stockInsightsShot,
 		private: true,
 		description: {
-			en: 'A stock dashboard built as a team: company profile, performance charts, news and insider transactions from yFinance, Alpha Vantage and the SEC, plus an AI analysis via Azure OpenAI.',
-			de: 'Ein Aktien-Dashboard, im Team gebaut: Firmenprofil, Kursverläufe, News und Insider-Transaktionen aus yFinance, Alpha Vantage und der SEC, dazu eine KI-Analyse über Azure OpenAI.',
+			en: 'A stock dashboard that started as a team project: price charts, key figures, news and insider trades from Yahoo Finance, plus a report written by AI agents on a local model or Azure OpenAI.',
+			de: 'Ein Aktien-Dashboard, entstanden als Teamprojekt: Kursverläufe, Kennzahlen, News und Insider-Trades von Yahoo Finance, dazu ein Bericht von KI-Agenten über ein lokales Modell oder Azure OpenAI.',
 		},
-		tags: ['Vue', 'Python', 'FastAPI', 'Azure OpenAI'],
+		tags: ['Vue', 'Python', 'FastAPI', 'Ollama', 'Azure OpenAI'],
+	},
+];
+
+// "More projects": a plain list under the grid. Name, one short line, arrow.
+// Leave `href` out for a private repo: the row then shows a lock and isn't a link.
+
+export type SmallProject = { name: string; description: Localized; href?: string };
+
+export const moreProjects: SmallProject[] = [
+	{
+		name: 'ClipCraze',
+		description: {
+			en: 'Turns Twitch clips into subtitled, vertical TikTok shorts and uploads them on a schedule.',
+			de: 'Macht aus Twitch-Clips untertitelte TikTok-Shorts im Hochformat und lädt sie nach Zeitplan hoch.',
+		},
+		href: 'https://github.com/neioox/ClipCraze',
 	},
 	{
-		repo: 'random-locatior',
+		name: 'Cooldown Enhanced',
+		description: {
+			en: 'Minecraft mod that shows your attack cooldown, published on Modrinth.',
+			de: 'Minecraft-Mod, die deinen Angriffs-Cooldown anzeigt, veröffentlicht auf Modrinth.',
+		},
+		href: 'https://modrinth.com/mod/cooldown-enhanced',
+	},
+	{
 		name: 'Random Locator',
-		logo: PiDiceFiveDuotone,
 		description: {
-			en: "Can't decide where to eat? Finds restaurants around you or any address, filtered by category and radius, and picks one at random.",
-			de: 'Keine Ahnung, wo du essen sollst? Findet Restaurants in deiner Nähe oder an jeder Adresse, gefiltert nach Kategorie und Umkreis, und wählt eins zufällig aus.',
+			en: "Picks a random restaurant near you when you can't decide.",
+			de: 'Wählt ein zufälliges Restaurant in deiner Nähe, wenn du dich nicht entscheiden kannst.',
 		},
-		tags: ['React', 'Node.js', 'Express', 'Docker', 'Kubernetes'],
-	},	{
-		repo: 'text-analyser-api',
-		name: 'Text Analyser',
-		logo: PiHighlighterDuotone,
-		private: true,
-		description: {
-			en: 'A small REST API in Clojure that pulls the nouns, verbs and adjectives out of a text with Apache OpenNLP.',
-			de: 'Eine kleine REST-API in Clojure, die mit Apache OpenNLP Nomen, Verben und Adjektive aus einem Text zieht.',
-		},
-		tags: ['Clojure', 'OpenNLP', 'Ring'],
+		href: 'https://github.com/neioox/random-locatior',
 	},
 	{
-		repo: 'NikeMonitorAPI',
+		name: 'Text Analyser',
+		description: {
+			en: 'REST API in Clojure that finds the nouns, verbs and adjectives in a text.',
+			de: 'REST-API in Clojure, die Nomen, Verben und Adjektive in einem Text findet.',
+		},
+	},
+	{
 		name: 'Nike Monitor API',
-		logo: PiFootprintsDuotone,
 		description: {
-			en: "A small Flask API that scrapes Nike's SNKRS launch calendar and returns upcoming drops as JSON.",
-			de: 'Eine kleine Flask-API, die den SNKRS-Launch-Kalender von Nike ausliest und kommende Drops als JSON liefert.',
+			en: 'Flask API that returns upcoming SNKRS drops as JSON.',
+			de: 'Flask-API, die kommende SNKRS-Drops als JSON liefert.',
 		},
-		tags: ['Python', 'Flask', 'BeautifulSoup', 'Docker'],
-	},	{
-		repo: 'PythonImageClassifierBase',
+		href: 'https://github.com/neioox/NikeMonitorAPI',
+	},
+	{
 		name: 'Image Classifier',
-		logo: PiBrainDuotone,
 		description: {
-			en: 'A starting point for training a CNN image classifier with TensorFlow Keras and classifying new images with the saved model.',
-			de: 'Eine Basis, um einen CNN-Bildklassifikator mit TensorFlow Keras zu trainieren und neue Bilder mit dem gespeicherten Modell zu klassifizieren.',
+			en: 'Starting point for training your own image classifier with TensorFlow Keras.',
+			de: 'Basis, um einen eigenen Bildklassifikator mit TensorFlow Keras zu trainieren.',
 		},
-		tags: ['Python', 'TensorFlow', 'Keras'],
-	},];
+		href: 'https://github.com/neioox/PythonImageClassifierBase',
+	},
+];

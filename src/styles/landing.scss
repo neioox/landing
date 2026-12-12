@@ -8,18 +8,33 @@ $ui-font: var(--font-display), var(--font-primary), system-ui, sans-serif;
 	font-weight: 600;
 	letter-spacing: 0.01em;
 }
-$accent: #ff4757;
+
+// data, tags and small labels: JetBrains Mono
+@mixin mono {
+	font-family: var(--font-mono), ui-monospace, monospace;
+	font-weight: 500;
+	letter-spacing: 0;
+	font-variant-ligatures: none;
+}
+
+// The accent: solid pink for small things (icons, links, underlines, focus rings). The pink →
+// purple gradient is kept for a few big moments; DESIGN.md lists them all.
+$accent: #ff4d8d;
 $accent-2: #9b5cff;
+$grad: linear-gradient(90deg, $accent, $accent-2);
+
 $text: #ececef;
 $text-soft: #d6d8de; // bio and Journey body copy
 $text-faint: #c0c3ca; // project descriptions, tag pills
 $muted: #9497a0;
-$on-accent: #12060a; // text on solid red
-$accent-mid: #d14fd8; // middle stop of the avatar ring and the name gradient
+$on-accent: #fff; // text on pink and the gradient; about 3:1 on the pink end, chosen on purpose
 $line: rgba(255, 255, 255, 0.1);
 // form field borders: must reach 3:1 against the card so the fields can be found
 $input-line: rgba(255, 255, 255, 0.36);
 $card: #131418;
+$card-raised: #1d1f25; // ground behind the project pictures
+// neutral text shadow on centered copy (never a light one: it haloes the glyphs)
+$text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 $ease: cubic-bezier(0.16, 1, 0.3, 1);
 // quick ease-out for press feedback (scale on :active) and the few entrances
 $ease-press: cubic-bezier(0.23, 1, 0.32, 1);
@@ -28,16 +43,16 @@ $ease-move: cubic-bezier(0.77, 0, 0.175, 1);
 // every hover fade (colors, borders, fills)
 $hover: 250ms ease;
 
-// red tints for hover / focus states
-$accent-wash: rgba(255, 71, 87, 0.08);
-$accent-wash-soft: rgba(255, 71, 87, 0.04);
-$accent-edge: rgba(255, 71, 87, 0.5);
+// pink tints for hover / focus states
+$accent-wash: rgba($accent, 0.08);
+$accent-wash-soft: rgba($accent, 0.04);
+$accent-edge: rgba($accent, 0.5);
 
 html {
 	scroll-behavior: smooth;
 	scroll-padding-top: 72px;
 }
-// hero roll (Hero.tsx): the title, then the role, roll up into view from below once on load.
+// hero roll (Hero.tsx): the title, then the tagline, roll up into view from below once on load.
 // The line clips its text, so the text appears to come out of the line itself.
 .roller {
 	overflow: hidden;
@@ -50,6 +65,7 @@ html {
 		animation-delay: 0.4s;
 	}
 }
+
 @keyframes roll-in {
 	from {
 		transform: translateY(110%);
@@ -62,7 +78,7 @@ html {
 	html {
 		scroll-behavior: auto;
 	}
-	// no roll: show the title and role right away
+	// no roll: show the title and tagline right away
 	.roller__text {
 		animation: none;
 	}
@@ -96,11 +112,28 @@ html {
 	color: $accent;
 }
 
+// highlighted words in body copy (Marked.tsx)
+.lp-mark {
+	color: #fff;
+	font-weight: 600;
+}
+
+// big numbers in the About facts
+.lp-num {
+	@include mono;
+	color: $text;
+	font-size: 2.25rem;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.04em;
+}
+
 .lp-center {
 	text-align: center;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	text-shadow: $text-shadow;
 }
 
 .lp-h2 {
@@ -113,11 +146,11 @@ html {
 	&::after {
 		content: '';
 		display: block;
-		width: clamp(120px, 18vw, 200px);
+		width: 64px;
 		height: 3px;
 		margin-top: 14px;
 		border-radius: 3px;
-		background: linear-gradient(90deg, $accent, $accent-2);
+		background: $accent;
 	}
 }
 
@@ -227,7 +260,7 @@ html {
 		white-space: nowrap;
 	}
 
-	// The highlight: a copy of the links in white text on the red → purple gradient, laid
+	// The highlight: a copy of the links in white text on the pink → purple gradient, laid
 	// over the real links and clipped to the active one. Nav.tsx sets the clip and the gradient's place; moving both slides the highlight.
 	&__active {
 		position: absolute;
@@ -240,7 +273,7 @@ html {
 		padding: inherit;
 		pointer-events: none;
 		color: #fff;
-		background: linear-gradient(90deg, $accent, $accent-2) no-repeat;
+		background: $grad no-repeat;
 		background-size: 0 100%;
 		opacity: 0;
 		transition:
@@ -259,7 +292,7 @@ html {
 		}
 	}
 
-	// EN / DE language switch; the current language sits on a translucent red → purple gradient
+	// EN / DE language switch; the current language sits on a light neutral fill
 	&__lang {
 		display: flex;
 		flex: none;
@@ -268,14 +301,13 @@ html {
 		background: rgba(0, 0, 0, 0.18);
 
 		button {
-			@include ui;
+			@include mono;
 			padding: 5px 9px;
 			border: 0;
 			border-radius: 999px;
 			background: none;
 			color: rgba(236, 236, 239, 0.55);
 			font-size: 0.75rem;
-			letter-spacing: 0.06em;
 			cursor: pointer;
 			transition: color $hover, background $hover, box-shadow $hover, transform 160ms $ease-press;
 
@@ -296,8 +328,7 @@ html {
 
 			&.is-active {
 				color: $text;
-				background: linear-gradient(90deg, rgba($accent, 0.35), rgba($accent-2, 0.35));
-				box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+				background: rgba(255, 255, 255, 0.14);
 			}
 		}
 	}
@@ -447,9 +478,8 @@ html {
 	}
 
 	&__num {
-		@include ui;
+		@include mono;
 		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
 		color: $muted;
 	}
 
@@ -522,19 +552,36 @@ html {
 	align-items: center;
 	justify-content: center;
 	padding: 110px clamp(16px, 4vw, 48px) 90px;
-	overflow: hidden;
+	// own stacking context for the glow and grain behind the content. No overflow: hidden, so the
+	// glow runs out softly into the next section (.lp clips it sideways).
+	isolation: isolate;
+	--orb: clamp(220px, 26vw, 340px); // avatar size; the glow scales with it
+
+	// fine film grain: takes the flatness out of the black and hides banding in the glow.
+	// Fades out at the bottom, so there is no edge where the hero ends.
+	&::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0.09;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+		-webkit-mask: linear-gradient(#000 60%, transparent);
+		mask: linear-gradient(#000 60%, transparent);
+	}
 
 	&__inner {
 		position: relative;
 		width: 100%;
 		max-width: 1200px;
 		display: grid;
-		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-		gap: clamp(24px, 4vw, 64px);
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: clamp(32px, 6vw, 88px);
 		align-items: center;
 
 		@media (max-width: 900px) {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			text-align: center;
 			justify-items: center;
 		}
@@ -546,20 +593,45 @@ html {
 		max-width: 480px;
 		display: flex;
 		justify-content: center;
+
+		// the soft purple and pink glow behind the avatar. Radial gradients that end at zero, not a
+		// blurred circle: same look without a large filter to paint.
+		&::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			top: 50%;
+			left: 50%;
+			width: calc(var(--orb) * 3.2);
+			height: calc(var(--orb) * 3.2);
+			transform: translate(-50%, -50%);
+			pointer-events: none;
+			background:
+				radial-gradient(closest-side at 42% 44%, rgba($accent-2, 0.16), rgba($accent-2, 0.06) 50%, transparent),
+				radial-gradient(closest-side at 60% 58%, rgba($accent, 0.1), rgba($accent, 0.033) 50%, transparent);
+		}
 	}
 
 	&__title {
-		font-size: clamp(1.75rem, 4vw, 3.25rem);
+		// 16vw only takes over on narrow phones, where 3.5rem would not fit the greeting
+		font-size: min(16vw, clamp(3.5rem, 8vw, 7rem));
 		font-weight: 700;
-		margin: 18px 0 8px;
-		letter-spacing: -0.02em;
+		line-height: 1;
+		margin: 0 0 14px;
+		letter-spacing: -0.04em;
+		// room for descenders, which the roller would otherwise clip at this line height
+		padding-bottom: 0.14em;
 	}
 
-	// the name in the title, in a red → magenta → purple gradient that slowly flows sideways
-	// (no glow). The gradient starts and ends on red and repeats, so shifting it by its own
+	&__greeting {
+		display: block;
+	}
+
+	// the name in the title, in the pink → purple gradient, slowly flowing sideways
+	// (no glow). The gradient starts and ends on pink and repeats, so shifting it by its own
 	// width (200% at this size) loops without a jump.
 	&__name {
-		background: linear-gradient(90deg, $accent, $accent-mid, $accent-2, $accent-mid, $accent);
+		background: linear-gradient(90deg, $accent, $accent-2, $accent);
 		background-size: 200% 100%;
 		-webkit-background-clip: text;
 		background-clip: text;
@@ -567,11 +639,16 @@ html {
 		animation: lp-name-flow 6s linear infinite;
 	}
 
-	&__role {
-		@include ui;
-		font-size: clamp(0.9375rem, 1.6vw, 1.25rem);
-		color: $accent;
+	&__tagline {
+		max-width: 25em;
+		font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+		line-height: 1.45;
+		color: $text-soft;
 		margin: 0 0 32px;
+
+		@media (max-width: 900px) {
+			margin-inline: auto;
+		}
 	}
 
 	&__cta {
@@ -585,11 +662,11 @@ html {
 	}
 }
 
-// ───────────────────────── hero avatar: the GitHub picture in the red → purple ring
-// (the only gradient on the page, kept still)
+// ───────────────────────── hero avatar: the GitHub picture in the pink → purple ring
+// (kept still), on a soft glow (.lp-hero__portrait::before)
 
 .lp-orb {
-	--size: clamp(220px, 26vw, 340px);
+	--size: var(--orb);
 	position: relative;
 	width: var(--size);
 	height: var(--size);
@@ -606,7 +683,7 @@ html {
 		inset: -6px;
 		border-radius: 50%;
 		padding: 3px;
-		background: conic-gradient(from 0deg, $accent, $accent-mid, $accent-2, rgba(155, 92, 255, 0.15) 70%, $accent);
+		background: conic-gradient(from 0deg, $accent, $accent-2 50%, rgba($accent-2, 0.15) 75%, $accent);
 		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
 		-webkit-mask-composite: xor;
 		mask-composite: exclude;
@@ -641,7 +718,8 @@ html {
 	.lp-nav__icon,
 	.lp-stack__toggle,
 	.lp-proj,
-	.lp-proj__links a {
+	.lp-proj__arrow,
+	.lp-more__icon {
 		transform: none !important;
 	}
 	.lp-hero__name {
@@ -664,39 +742,39 @@ html {
 	border: 1px solid rgba(255, 255, 255, 0.22);
 	border-radius: 8px;
 	background: rgba(255, 255, 255, 0.03);
-	overflow: hidden;
-	isolation: isolate;
-	transition: border-color $hover, color $hover, transform 160ms $ease-press;
+	transition: border-color $hover, background-color $hover, transform 160ms $ease-press;
 
 	&:active:not(:disabled) {
 		transform: scale(0.97);
 	}
 
-	// red fill that fades in on hover
-	&::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: $accent;
-		opacity: 0;
-		transition: opacity $hover;
-		z-index: -1;
-	}
-
 	@media (hover: hover) {
 		&:hover {
-			color: $on-accent !important;
-			border-color: $accent;
-
-			&::before {
-				opacity: 1;
-			}
+			border-color: $accent-edge;
+			background-color: $accent-wash;
 		}
 	}
 
+	// the main button: filled. The fill is twice as wide as the button (pink → purple → pink);
+	// on hover it slides half a turn, so the colors swap sides.
 	&--solid {
-		border-color: $accent;
-		color: $accent !important;
+		font-weight: 700;
+		color: $on-accent !important;
+		border-color: transparent;
+		background: linear-gradient(90deg, $accent, $accent-2, $accent) 0 0 / 200% 100% border-box;
+		transition: background-position 280ms $ease-move, transform 160ms $ease-press;
+
+		@media (hover: hover) {
+			&:hover {
+				border-color: transparent;
+				background-position: 100% 0;
+			}
+		}
+
+		&:focus-visible {
+			outline: 2px solid $text;
+			outline-offset: 3px;
+		}
 	}
 
 	&--icon svg {
@@ -773,16 +851,18 @@ html {
 		}
 
 		dt {
+			@include mono;
 			font-size: 0.75rem;
 			text-transform: uppercase;
-			letter-spacing: 0.12em;
+			letter-spacing: 0.08em;
 			color: $muted;
 			margin-bottom: 4px;
 		}
 
 		dd {
+			@include mono;
 			margin: 0;
-			font-size: 1rem;
+			font-size: 0.9375rem;
 		}
 	}
 }
@@ -817,13 +897,33 @@ html {
 	}
 
 	&__card {
-		padding: clamp(18px, 3vw, 26px);
+		display: grid;
+		grid-template-columns: 8.5rem minmax(0, 1fr);
+		gap: 8px clamp(14px, 2.4vw, 24px);
+		padding: clamp(18px, 3vw, 28px);
+
+		@media (max-width: 640px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
-	// header row: icon + date / title / place
+	// the year, as a big number beside (on phones above) the text
+	&__year {
+		@include ui;
+		color: $text;
+		justify-self: start;
+		margin: 0;
+		font-size: 3.25rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+
+	// header row: date / title / place, icon on the right
 	&__head {
 		display: flex;
 		align-items: flex-start;
+		justify-content: space-between;
 		gap: clamp(14px, 2.4vw, 20px);
 	}
 
@@ -831,7 +931,7 @@ html {
 		min-width: 0;
 	}
 
-	// bare Phosphor duotone icon, in red
+	// bare Phosphor duotone icon, in pink
 	&__icon {
 		flex: none;
 		display: flex;
@@ -844,11 +944,9 @@ html {
 	}
 
 	&__when {
-		@include ui;
+		@include mono;
 		margin: 0 0 6px;
 		font-size: 0.8125rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
 		color: $accent;
 	}
 
@@ -857,6 +955,7 @@ html {
 		font-size: clamp(1.125rem, 2.2vw, 1.375rem);
 		font-weight: 700;
 		line-height: 1.3;
+		color: $text;
 	}
 
 	&__place {
@@ -867,28 +966,11 @@ html {
 	&__text {
 		margin: 0 0 14px;
 		font-size: 1rem;
-		max-width: 37em; // ~75 characters a line (ch runs wide in Space Grotesk)
+		max-width: 37em; // ~75 characters a line (ch runs wide in Lexend)
 		line-height: 1.65;
 		color: $text-soft;
 	}
 
-	&__tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-
-		li {
-			@include ui;
-			padding: 4px 12px;
-			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.06);
-			font-size: 0.75rem;
-			color: $text-faint;
-		}
-	}
 }
 
 // ───────────────────────── stack
@@ -972,8 +1054,8 @@ html {
 	padding: 8px 18px 8px 12px;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.06);
-	font-size: 0.875rem;
-	font-weight: 600;
+	@include mono;
+	font-size: 0.8125rem;
 	white-space: nowrap;
 	color: $text;
 
@@ -989,111 +1071,178 @@ html {
 
 // ───────────────────────── projects
 
-.lp-proj-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 16px;
-	margin-bottom: 40px;
+// small tags (Journey and project cards)
+.lp-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 
-	&--featured {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 18px;
-		margin-bottom: 56px;
-	}
-
-	@media (max-width: 1024px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	@media (max-width: 760px) {
-		&,
-		&--featured {
-			grid-template-columns: 1fr;
-		}
+	li {
+		@include mono;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.06);
+		font-size: 0.75rem;
+		color: $text-faint;
 	}
 }
 
-.lp-proj-more {
-	@include ui;
-	margin: 0 0 18px;
-	font-size: 1.125rem;
-	color: $text;
+// The main projects: a wide card over the full row, two normal ones below it side by side
+// (`size` in src/data/projects.ts).
+.lp-bento {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+	margin-bottom: 64px;
+
+	@media (max-width: 700px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .lp-proj {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
-	padding: 20px;
+	isolation: isolate;
+	transition: transform 160ms $ease-press;
 
-	&--featured {
-		gap: 16px;
-		padding: 26px 24px 22px;
+	@media (min-width: 701px) {
+		&--wide {
+			grid-column: span 2;
+		}
+	}
+
+	// the light that follows the mouse (--mx / --my, set in Projects.tsx): on the border …
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity $hover;
+	}
+
+	&::before {
+		z-index: 1;
+		inset: -1px;
+		padding: 1.5px;
+		background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), $accent, $accent-2 45%, transparent);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+	}
+
+	// … and a faint sheen on the surface, behind the text
+	&::after {
+		z-index: -1;
+		inset: 0;
+		background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba($accent-2, 0.12), transparent);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		&:hover::before,
+		&:hover::after {
+			opacity: 1;
+		}
+	}
+
+	// the whole card opens the repo (stretched link), so it presses like a button (only 0.99:
+	// the cards are big)
+	&:has(&__link:active) {
+		transform: scale(0.99);
+	}
+
+	&:has(&__link:focus-visible) {
+		outline: 2px solid $accent;
+		outline-offset: 3px;
+	}
+
+	// the picture: mockup or screenshot on a plain, slightly lighter ground, running out at the bottom edge
+	&__visual {
+		position: relative;
+		flex: 1 0 auto;
+		display: flex;
+		flex-direction: column;
+		aspect-ratio: 8 / 5;
+		min-height: 250px;
+		padding: 24px 24px 0;
+		overflow: hidden;
+		border-radius: 11px 11px 0 0;
+		border-bottom: 1px solid $line;
+		background: $card-raised;
+
+		.lp-proj--wide & {
+			aspect-ratio: 14 / 5;
+			padding: 32px clamp(20px, 5vw, 56px) 0;
+
+			// room for the whole picture on phones
+			@media (max-width: 560px) {
+				aspect-ratio: auto;
+				min-height: 0;
+			}
+		}
+	}
+
+	&__shot {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+		// same frame as the drawn mockups (.mock)
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-bottom: 0;
+		border-radius: 10px 10px 0 0;
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+	}
+
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 20px 22px 22px;
+
+		.lp-proj--normal & {
+			flex: 1 0 auto;
+		}
 	}
 
 	&__head {
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 
 	&__logo {
 		flex: none;
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
+		width: 28px;
+		height: 28px;
 		object-fit: contain;
 
-		.lp-proj--featured & {
-			width: 60px;
-			height: 60px;
-			border-radius: 16px;
-		}
-
-		// projects without their own logo get a bare Phosphor duotone icon in red
 		&--icon {
 			display: grid;
 			place-items: center;
 			color: $accent;
 
 			svg {
-				width: 34px;
-				height: 34px;
-
-				.lp-proj--featured & {
-					width: 44px;
-					height: 44px;
-				}
+				width: 26px;
+				height: 26px;
 			}
 		}
 	}
 
-	// the whole card opens the repo (stretched link), so show it on hover and press it like a
-	// button (only 0.99: the cards are big)
-	transition: border-color $hover, transform 160ms $ease-press;
-
-	&:has(&__link:active) {
-		transform: scale(0.99);
-	}
-
-	@media (hover: hover) {
-		&:has(&__link):hover {
-			border-color: $accent-edge;
-		}
-	}
-
-	&__titles {
-		min-width: 0;
-	}
-
 	&__name {
-		margin: 0;
-		font-size: 1.125rem;
-		@include ui;
-		word-break: break-word;
+		margin: 0 auto 0 0; // pushes the arrow or the private note to the right
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
 
-		.lp-proj--featured & {
-			font-size: 1.375rem;
+		.lp-proj--wide & {
+			font-size: 1.625rem;
 		}
 	}
 
@@ -1114,19 +1263,37 @@ html {
 		}
 	}
 
-	&:has(&__link:focus-visible) {
-		outline: 2px solid $accent;
-		outline-offset: 3px;
+	&__arrow {
+		font-size: 1.125rem;
+		color: $muted;
+		transition: color $hover, transform 200ms $ease-press;
+	}
+
+	@media (hover: hover) {
+		&:hover &__arrow {
+			color: $accent;
+			transform: translate(2px, -2px);
+		}
+	}
+
+	&__private,
+	&__meta {
+		@include mono;
+		font-size: 0.75rem;
+		color: $muted;
+	}
+
+	&__private {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 	}
 
 	&__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 12px;
-		margin: 4px 0 0;
-		@include ui;
-		font-size: 0.75rem;
-		color: $muted;
+		gap: 4px 14px;
+		margin: 0;
 
 		span {
 			display: inline-flex;
@@ -1137,79 +1304,325 @@ html {
 
 	&__desc {
 		margin: 0;
+		max-width: 42em;
 		color: $text-faint;
 		line-height: 1.55;
-		flex: 1;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
+	}
 
-		.lp-proj--featured & {
-			font-size: 0.9375rem;
+	.lp-tags {
+		margin-top: auto;
+		padding-top: 4px;
+	}
+}
+
+// "More projects": name, one line, arrow. Hairlines between the rows, no cards.
+.lp-more {
+	margin: 0 0 48px;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid $line;
+
+	&__title {
+		margin: 0 0 18px;
+		font-size: 1.375rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		color: $text;
+	}
+
+	li {
+		border-bottom: 1px solid $line;
+	}
+
+	&__row {
+		display: grid;
+		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 4px 24px;
+		padding: 18px 4px;
+		color: $text !important;
+		text-decoration: none;
+
+		@media (max-width: 700px) {
+			grid-template-columns: minmax(0, 1fr) auto;
 		}
 	}
 
-	&__tags {
+	&__name {
+		font-size: 1.0625rem;
+		font-weight: 600;
+		transition: color $hover;
+	}
+
+	&__desc {
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		color: $muted;
+		transition: color $hover;
+
+		@media (max-width: 700px) {
+			grid-row: 2;
+		}
+	}
+
+	&__icon {
+		align-self: center;
+		color: $muted;
+		transition: color $hover, transform 200ms $ease-press;
+	}
+
+	a:focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: -2px;
+		border-radius: 6px;
+	}
+
+	@media (hover: hover) {
+		a:hover &__name {
+			color: $accent;
+		}
+		a:hover &__desc {
+			color: $text-soft;
+		}
+		a:hover &__icon {
+			color: $accent;
+			transform: translateX(5px);
+		}
+	}
+}
+
+// ───────────────────────── project mockups (ProjectMocks.tsx): pictures, not UI
+
+.mock {
+	flex: 1;
+	min-height: 0;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-bottom: 0;
+	border-radius: 10px 10px 0 0;
+	background: #0e0e13;
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+	font-size: 0.8125rem;
+	color: $text-soft;
+}
+
+.mock-paiper {
+	padding: 16px;
+
+	&__search {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 14px;
+		border-radius: 8px;
+		border: 1px solid rgba($accent-2, 0.6);
+		white-space: nowrap;
+		overflow: hidden;
+		font-size: 0.875rem;
+		color: $text;
+
+		svg {
+			flex: none;
+			color: $accent-2;
+		}
+	}
+
+	&__cols {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: 16px;
+		margin-top: 14px;
+
+		@media (max-width: 560px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	&__docs {
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		display: grid;
+		align-content: start;
+		gap: 4px;
 
 		li {
-			@include ui;
-			padding: 3px 10px;
-			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.06);
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px;
+			border-radius: 8px;
+			color: $muted;
+		}
+
+		span {
+			flex: 1;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		b {
+			@include mono;
 			font-size: 0.75rem;
-			color: $text-faint;
+		}
+
+		.is-hit {
+			background: rgba($accent-2, 0.16);
+			color: $text;
+
+			b {
+				color: $accent;
+			}
 		}
 	}
 
-	// sit above the stretched link so they stay clickable
-	&__links {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		flex-wrap: wrap;
+	&__sum {
+		padding: 12px 14px;
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.04);
+
+		b {
+			font-weight: 600;
+			color: $text;
+		}
+
+		p {
+			margin: 6px 0 12px;
+			line-height: 1.55;
+		}
+
+		// the text cursor of the streamed answer
+		i {
+			display: inline-block;
+			width: 7px;
+			height: 1em;
+			margin-left: 4px;
+			vertical-align: -2px;
+			background: $accent;
+		}
+	}
+
+	&__event {
+		display: inline-flex;
+		align-items: center;
 		gap: 8px;
-		margin-top: 2px;
+		padding: 5px 10px;
+		border-radius: 6px;
+		background: $accent;
+		color: $on-accent;
+		font-weight: 600;
+	}
+}
 
-		a,
-		.lp-proj__private {
-			@include ui;
-			display: inline-flex;
-			align-items: center;
-			gap: 6px;
-			padding: 6px 12px;
+// the wide clip at the top, the phone with the cropped short overlapping it
+.mock-clip {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+
+	svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	&__wide {
+		position: relative;
+		align-self: stretch;
+		max-width: 420px;
+		width: 100%;
+		margin-inline: auto;
+		aspect-ratio: 16 / 9;
+		border-radius: 8px;
+		overflow: hidden;
+
+		span {
+			@include mono;
+			position: absolute;
+			top: 8px;
+			left: 8px;
+			padding: 2px 7px;
+			border-radius: 5px;
+			background: rgba(0, 0, 0, 0.75);
+			font-size: 0.6875rem;
+			color: $text;
+		}
+	}
+
+	&__phone {
+		position: relative;
+		margin-top: -20px;
+		width: min(78%, 250px);
+		aspect-ratio: 9 / 16;
+		border: 4px solid #08080b;
+		outline: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 22px;
+		overflow: hidden;
+		box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+
+		svg {
+			position: absolute;
+			inset: 0;
+		}
+
+		p {
+			position: absolute;
+			inset: auto 8px 22%;
+			margin: 0;
+			text-align: center;
+			font-size: 1.0625rem;
+			font-weight: 700;
+			line-height: 1.2;
+			color: #fff;
+			text-shadow: 0 1px 3px #000, 0 0 2px #000;
+		}
+
+		b {
+			display: inline-block;
+			margin-top: 3px;
+			padding: 1px 7px;
+			border-radius: 5px;
+			background: $accent;
+			color: $on-accent;
+			text-shadow: none;
+		}
+
+		span {
+			@include mono;
+			position: absolute;
+			bottom: 14px;
+			left: 50%;
+			transform: translateX(-50%);
+			padding: 4px 9px;
 			border-radius: 999px;
-			border: 1px solid $line;
-			font-size: 0.75rem;
-			color: $text !important;
-			text-decoration: none;
-			transition: border-color $hover, background $hover, transform 160ms $ease-press;
+			background: rgba(0, 0, 0, 0.7);
+			font-size: 0.6875rem;
+			white-space: nowrap;
+			color: $text;
 		}
+	}
+}
 
-		a:active {
-			transform: scale(0.97);
-		}
+.mock-term {
+	padding: 14px 16px;
+	@include mono;
+	font-size: 0.75rem;
+	line-height: 1.7;
+	color: $muted;
+	white-space: pre;
 
-		// not a link: muted, no hover
-		.lp-proj__private {
-			color: $muted !important;
-			border-style: dashed;
-		}
+	.is-cmd,
+	b {
+		color: $text;
+	}
 
-		a:focus-visible {
-			border-color: $accent-edge;
-			background: $accent-wash;
-		}
-
-		@media (hover: hover) {
-			a:hover {
-				border-color: $accent-edge;
-				background: $accent-wash;
-			}
-		}
+	em {
+		font-style: normal;
+		color: $accent;
 	}
 }
 
@@ -1340,7 +1753,7 @@ html {
 	gap: 8px;
 
 	&__label {
-		@include ui;
+		@include mono;
 		font-size: 0.75rem;
 		color: $muted;
 	}
@@ -1389,7 +1802,7 @@ html {
 	align-items: center;
 	gap: 8px;
 	padding: 20px 16px 48px;
-	@include ui;
+	@include mono;
 	font-size: 0.8125rem;
 	color: $muted;
 	text-align: center;

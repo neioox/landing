@@ -27,7 +27,7 @@ const en = {
 		speaks: 'Speaks',
 	},
 	age: {
-		years: (n: number) => `${n} years`,
+		years: 'years',
 	},
 	journey: { title: 'Journey', today: 'today' },
 	stack: {
@@ -40,7 +40,6 @@ const en = {
 		title: "Things I've built",
 		lead: 'A few of the things I have built for fun, for the community and to learn something new.',
 		more: 'More projects',
-		source: 'Source',
 		private: 'Private repo',
 		updated: 'updated',
 		all: 'All repositories on GitHub',
@@ -88,7 +87,7 @@ const de: Strings = {
 		speaks: 'Spricht',
 	},
 	age: {
-		years: (n) => `${n} Jahre`,
+		years: 'Jahre',
 	},
 	journey: { title: 'Werdegang', today: 'heute' },
 	stack: {
@@ -101,7 +100,6 @@ const de: Strings = {
 		title: 'Was ich gebaut habe',
 		lead: 'Ein paar der Dinge, die ich gebaut habe: aus Spaß, für die Community und um Neues zu lernen.',
 		more: 'Weitere Projekte',
-		source: 'Quellcode',
 		private: 'Privates Repo',
 		updated: 'aktualisiert',
 		all: 'Alle Repositories auf GitHub',

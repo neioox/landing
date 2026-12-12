@@ -8,23 +8,29 @@ import type { Localized } from '@/i18n/strings';
 
 export const site = {
 	name: 'Niclas',
-	// Shown under the name in the hero and in the About facts.
+	// Shown in the About facts.
 	role: { en: 'Software Engineer', de: 'Software Engineer' } as Localized,
+	// In the tagline and the About text, **words** are highlighted in bold white (Marked.tsx).
+	// The sentence under the hero title: what you build, in concrete words.
+	tagline: {
+		en: 'I build **cloud SaaS on Azure** that runs in regulated industries.',
+		de: 'Ich baue **Cloud-SaaS auf Azure**, die in regulierten Branchen läuft.',
+	} as Localized,
 	// Age on the page is worked out from this in the visitor's browser, so it stays current.
 	birthday: '2004-12-29',
 	codingSince: '2019',
 	githubUser: 'neioox',
 	about: {
 		en: [
-			"Hi, I'm Niclas, a software engineer who builds software that runs in the cloud and is used around the world.",
-			'It started in 2019, when I taught myself Java just for fun so I could build my own things for Minecraft. That hobby never really stopped.',
-			'In 2022 I turned it into a profession with an apprenticeship as an IT specialist for application development (Fachinformatiker für Anwendungsentwicklung), and since July 2025 I work as a software engineer on a cloud-native SaaS platform in the compliance recording sector, running on Azure for businesses all over the world.',
+			"Hi, I'm Niclas, a software engineer who builds software that runs in the cloud and is **used around the world**.",
+			'It started in 2019, when I **taught myself Java** just for fun so I could build my own things for Minecraft. That hobby never really stopped.',
+			'In 2022 I turned it into a profession with an apprenticeship as an IT specialist for application development (Fachinformatiker für Anwendungsentwicklung), and since July 2025 I work as a software engineer on a **cloud-native SaaS platform** in the compliance recording sector, running on Azure for businesses all over the world.',
 			"When I'm not coding, you'll find me exploring the latest tech trends, contributing to open source, or enjoying a good book.",
 		],
 		de: [
-			'Hi, ich bin Niclas, ein Software Engineer, der Software baut, die in der Cloud läuft und auf der ganzen Welt genutzt wird.',
-			'Angefangen hat alles 2019: Ich habe mir aus reinem Spaß Java beigebracht, um meine eigenen Sachen für Minecraft zu bauen. Dieses Hobby hat nie wirklich aufgehört.',
-			'2022 habe ich es mit einer Ausbildung zum Fachinformatiker für Anwendungsentwicklung zum Beruf gemacht, und seit Juli 2025 arbeite ich als Software Engineer an einer cloud-nativen SaaS-Plattform im Bereich Compliance Recording, die auf Azure für Unternehmen auf der ganzen Welt läuft.',
+			'Hi, ich bin Niclas, ein Software Engineer, der Software baut, die in der Cloud läuft und **auf der ganzen Welt genutzt** wird.',
+			'Angefangen hat alles 2019: Ich habe mir aus reinem Spaß **Java beigebracht**, um meine eigenen Sachen für Minecraft zu bauen. Dieses Hobby hat nie wirklich aufgehört.',
+			'2022 habe ich es mit einer Ausbildung zum Fachinformatiker für Anwendungsentwicklung zum Beruf gemacht, und seit Juli 2025 arbeite ich als Software Engineer an einer **cloud-nativen SaaS-Plattform** im Bereich Compliance Recording, die auf Azure für Unternehmen auf der ganzen Welt läuft.',
 			'Wenn ich nicht gerade code, beschäftige ich mich mit den neuesten Tech-Trends, trage zu Open Source bei oder lese ein gutes Buch.',
 		],
 	} as Localized<string[]>,
@@ -32,7 +38,7 @@ export const site = {
 	speaks: { en: 'German (native), English (fluent)', de: 'Deutsch (Muttersprache), Englisch (fließend)' } as Localized,
 	// The Journey section, oldest first. `when` is shown as is; give `since` ('YYYY-MM') instead
 	// for something still ongoing, and the page shows how long it has been running.
-	// `icon` is a Phosphor duotone icon (react-icons/pi), shown next to the card heading.
+	// `icon` is a Phosphor duotone icon (react-icons/pi), shown at the right of the card heading.
 	journey: [
 		{
 			when: '2019',

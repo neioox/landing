@@ -24,7 +24,7 @@ type Box = { x: number; y: number; w: number; h: number; ow: number; oh: number 
  * Floating glass pill at the top: logo, section links with a highlight that slides to the
  * section on screen, an EN/DE language switch and a GitHub button. Gets more solid once the page is scrolled.
  *
- * The highlight is a second copy of the links (dark text on the red → purple gradient) laid over
+ * The highlight is a second copy of the links (white text on the pink → purple gradient) laid over
  * the real ones and clipped down to the active link. Moving the clip moves the highlight, so the
  * text color is right on every frame of the slide instead of fading on its own timing.
  */

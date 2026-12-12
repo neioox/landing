@@ -11,8 +11,8 @@ import { Flex } from '@/once-ui/components';
 
 import { Inter } from 'next/font/google';
 
-// Inter is only the fallback behind Space Grotesk (loaded in page.tsx), so it isn't preloaded.
-// No monospace font: the design has none (see DESIGN.md).
+// Inter is only the fallback behind Lexend (loaded in page.tsx), so it isn't preloaded.
+// The monospace font (JetBrains Mono) is loaded in page.tsx too.
 const primary = Inter({
 	variable: '--font-primary',
 	subsets: ['latin'],

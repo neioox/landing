@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Marked from '@/components/Marked';
 import { useReducedMotion } from '@/hooks/useMotion';
 import { site } from '@/data/site';
 import { useLang } from '@/i18n/LangProvider';
@@ -121,22 +122,25 @@ export default function Hero() {
 					</div>
 				</div>
 				<div className="lp-hero__copy">
-					{/* Title, then role, roll in from below once on load (CSS: .roller / .roller__text). */}
+					{/* Title, then tagline, roll in from below once on load (CSS: .roller / .roller__text). */}
 					<h1 className="lp-hero__title roller">
 						<span className="roller__text">
 							{at < 0 ? (
 								title
 							) : (
 								<>
-									{title.slice(0, at)}
+									{/* the greeting takes its own line, so the name stands alone below it */}
+									<span className="lp-hero__greeting">{title.slice(0, at)}</span>
 									<span className="lp-hero__name">{site.name}</span>
 									{title.slice(at + site.name.length)}
 								</>
 							)}
 						</span>
 					</h1>
-					<p className="lp-hero__role roller roller--late">
-						<span className="roller__text">{site.role[lang]}</span>
+					<p className="lp-hero__tagline roller roller--late">
+						<span className="roller__text">
+							<Marked text={site.tagline[lang]} />
+						</span>
 					</p>
 					<div className="lp-hero__cta">
 						<a className="lp-btn lp-btn--solid" href="#projects">

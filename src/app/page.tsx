@@ -1,5 +1,5 @@
 import React from 'react';
-import { Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Lexend } from 'next/font/google';
 import Nav from '@/components/Nav';
 import SkipLink from '@/components/SkipLink';
 import ScrollProgress from '@/components/ScrollProgress';
@@ -12,12 +12,14 @@ import ProgrammingLangs from '@/modules/ProgrammingLangs';
 import Projects from '@/modules/Projects';
 import Contact from '@/modules/Contact';
 
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' });
+const lexend = Lexend({ subsets: ['latin'], variable: '--font-display' });
+// data, tags and small labels
+const jetBrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export default function Home() {
 	return (
 		<LangProvider>
-			<div className={`lp ${spaceGrotesk.variable}`}>
+			<div className={`lp ${lexend.variable} ${jetBrainsMono.variable}`}>
 				<SkipLink />
 				<Nav />
 				<ScrollProgress />

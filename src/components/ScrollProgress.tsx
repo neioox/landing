@@ -6,7 +6,7 @@ import { useLang } from '@/i18n/LangProvider';
 const STORAGE_KEY = 'scroll-progress';
 
 /**
- * Scroll progress in the top right corner (desktop only, see landing.scss): a red arc and the
+ * Scroll progress in the top right corner (desktop only, see landing.scss): a pink arc and the
  * percentage, 0 at the top of the page and 100 when it can't scroll further. Clicking it
  * collapses it into a small dot and back; the choice is saved like the language.
  *

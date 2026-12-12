@@ -4,7 +4,7 @@ const baseURL = 'neioox.github.io/landing'
 const style = {
     theme:       'dark',        // dark | light
     neutral:     'gray',        // sand | gray | slate
-    brand:       'red',         // blue | indigo | violet | magenta | pink | red | orange | yellow | moss | green | emerald | aqua | cyan
+    brand:       'pink',        // blue | indigo | violet | magenta | pink | red | orange | yellow | moss | green | emerald | aqua | cyan
     accent:      'violet',      // blue | indigo | violet | magenta | pink | red | orange | yellow | moss | green | emerald | aqua | cyan
     solid:       'contrast',    // color | contrast
     solidStyle:  'flat',        // flat | plastic

@@ -11,5 +11,12 @@ export default function Age({ birthday }: { birthday: string }) {
 	const now = useNow(60_000);
 	const years = ageInYears(parseDate(birthday), now);
 
-	return <span suppressHydrationWarning>{t.age.years(years)}</span>;
+	return (
+		<>
+			<span className="lp-num" suppressHydrationWarning>
+				{years}
+			</span>{' '}
+			{t.age.years}
+		</>
+	);
 }

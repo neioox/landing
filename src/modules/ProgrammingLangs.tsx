@@ -253,12 +253,20 @@ function MarqueeRow({ items, reverse = false, paused }: { items: Tech[]; reverse
 		if (!paused) resumeRef.current();
 	}, [paused]);
 
+	function dragIcon() {
+		const el = ref.current;
+		if (!el) return;
+		const TILT = 0.05;
+	}
+
+
 	return (
 		<div className="lp-marquee" ref={ref}>
 			<div className="lp-marquee__track">
 				{[0, 1, 2].map((copy) =>
 					items.map((t) => (
-						<span className="lp-chip" key={`${copy}-${t.name}`} aria-hidden={copy !== 1}>
+						<span className="lp-chip" key={`${copy}-${t.name}`} onClick={() => {dragIcon()	
+						}} aria-hidden={copy !== 1}>
 							<span className="lp-chip__icon" style={{ '--c': t.color } as React.CSSProperties}>
 								{t.icon}
 							</span>

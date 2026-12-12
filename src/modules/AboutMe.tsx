@@ -3,6 +3,7 @@
 import React from 'react';
 import { site } from '@/data/site';
 import Age from '@/components/Age';
+import Marked from '@/components/Marked';
 import Since from '@/components/Since';
 import { useLang } from '@/i18n/LangProvider';
 import { formatDate, parseDate } from '@/lib/time';
@@ -19,7 +20,7 @@ export default function AboutMe() {
 			label: t.about.codingSince,
 			value: (
 				<>
-					{site.codingSince} <span className="lp-dim">· <Since date={site.codingSince} /></span>
+					<span className="lp-num">{site.codingSince}</span> <span className="lp-dim">· <Since date={site.codingSince} /></span>
 				</>
 			),
 		},
@@ -33,7 +34,9 @@ export default function AboutMe() {
 			<div className="lp-about">
 				<div className="lp-about__bio">
 					{site.about[lang].map((text) => (
-						<p key={text}>{text}</p>
+						<p key={text}>
+							<Marked text={text} />
+						</p>
 					))}
 				</div>
 				<dl className="lp-about__facts">
